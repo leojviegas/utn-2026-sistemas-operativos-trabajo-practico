@@ -7,5 +7,10 @@
 #include <commons/config.h>
 
 #include "sumas.h"
+#include "config_kernel_scheduler.h"
+
+
+
+
 
 #endif 

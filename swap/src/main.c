@@ -26,16 +26,16 @@ int main(int argc, char* argv[]) {
 
     /*---------------------CONFIG--------------------*/
     config = config_create(argv[1]);
+    
+    if(config==NULL){
+        log_error(logger, "No se pudo leer el config");
+        return EXIT_FAILURE;
+    }
 
+    /*---------------------CONEXION COMO CLIENTE (a KM)---------------------------*/
 	ip_kernel_memory = config_get_string_value(config,"IP");
 	puerto_kernel_memory = config_get_string_value(config,"PUERTO");
 
-
-
-
-
-    //Creo una conexion con el servidor, para eso paso el nombre del servidor,
-    //la ip donde esta el servidor y el puerto de escucha del servidor.
     socket_kernel_memory= crear_conexion(logger,"Kernel Memory",ip_kernel_memory,puerto_kernel_memory);
 
     return 0;

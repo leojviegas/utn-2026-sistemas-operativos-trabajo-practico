@@ -10,8 +10,7 @@ int main(int argc, char* argv[]) {
     char *puerto_kernel_memory;
     char *ip_kernel_memory;
 
-    //iniciamos con el servidor con el nombre del mismo y la ip 
-    // y puerto que tiene asociado.
+
 
     if(argc!=2){
         log_error(logger, "Cantidad de parametros incorrecta");
@@ -19,16 +18,24 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
 
-    config = config_create(argv[1]);
 
+     /*---------------------CONFIG--------------------*/
+    config = config_create(argv[1]);
+    if(config==NULL){
+        log_error(logger, "No se pudo leer el config");
+        return EXIT_FAILURE;
+    }
+
+    /*---------------------CONFIGURACION SERVIDOR (para escuchar CPU , SCHEDULER , STICKS , SWAP)---------------------------*/
     ip_kernel_memory = config_get_string_value(config,"IP");
     puerto_kernel_memory = config_get_string_value(config,"PUERTO");
 
     int socket_kernel_memory = inciarServidor(logger,"Kernel Memory", ip_kernel_memory, puerto_kernel_memory);
     log_info(logger,"Servidor listo para recibir cliente");
 
+    /*---------------------CONEXION COMO SERVIDOR (CPU, SCHEDULER , STICKS , SWAP)---------------------------*/
 
-    //while(server_escuchar(logger,"Kernel memory",socket_kernel_memory));
+    
 
     while(1){
       server_escuchar(logger,"Kernel memory",socket_kernel_memory);
