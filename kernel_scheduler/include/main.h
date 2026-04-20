@@ -8,7 +8,7 @@
 #include <commons/config.h>
 #include <utils/sockets.h>
 #include <utils/protocolos.h>
+//#include "config.kernel_s.h"
 
-#include "sumas.h"
 
 #endif 

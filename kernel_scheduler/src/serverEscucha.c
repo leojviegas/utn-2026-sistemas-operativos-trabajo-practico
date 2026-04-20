@@ -1,6 +1,6 @@
 #include "../include/serverEscucha.h"
 #include <utils/protocolos.h>
-#include <pthread.h>
+
 
 static void procesarConexion(t_log *logger, char* server_name, int socket_cliente){
     op_code cop;
