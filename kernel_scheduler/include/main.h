@@ -8,8 +8,13 @@
 #include <commons/config.h>
 #include <utils/sockets.h>
 #include <utils/protocolos.h>
+#include <utils/hello.h>
+#include <pthread.h>
+
+
 
 #include "liberarConexiones.h"
 #include "config_kernel.h"
+#include "../include/serverEscucha.h"
 
 #endif 

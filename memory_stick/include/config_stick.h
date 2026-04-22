@@ -2,10 +2,10 @@
 #define CONFIG_STICK_
 
 #include <stdio.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <commons/config.h>
-
 typedef struct
 {
     char *ip_kernel_memory;

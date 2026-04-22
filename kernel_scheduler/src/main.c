@@ -1,7 +1,5 @@
-#include <utils/hello.h>
 #include "../include/main.h"
-#include "../include/serverEscucha.h"
-#include <pthread.h>
+
 
 int main(int argc, char* argv[]) {
     saludar("kernel_scheduler");

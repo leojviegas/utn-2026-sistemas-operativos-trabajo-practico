@@ -1,4 +1,3 @@
-#include <utils/hello.h>
 #include "../include/main.h"
 
 
