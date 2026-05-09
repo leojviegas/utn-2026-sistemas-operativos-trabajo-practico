@@ -5,6 +5,6 @@
 //#include <utils/limpieza.h>
 #include "../include/serverEscucha.h"
 #include "config_stick.h"
-#include "terminarPrograma.h"
+
 
 #endif

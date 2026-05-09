@@ -20,7 +20,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     //Comprobamos que se hayan pasado los parametros correctamente
     if(argc!=3){
         printf("Faltan parametros");
-        //terminar_programa(logger,config, socket_servidor);
+        terminar_programa(NULL, NULL, 0);
         return EXIT_FAILURE;
     }
 
@@ -31,7 +31,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
 
     if (espacio_memoria == NULL) { //Caso de error: hubo un error al intentar reservar el espacio en memoria
         printf("No se pudo reservar los %d bytes de memoria", tam_memoria);
-      //  terminar_programa(logger, config, socket_servidor);
+        terminar_programa(NULL, NULL, 0);
         return EXIT_FAILURE;
     }
 
@@ -70,7 +70,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     free(espacio_memoria);
 
 
-
-    terminar_programa_stick(socket_servidor, socket_km, logger);
+    int sockets_a_cerrar[] = {socket_km, socket_servidor};
+    terminar_programa(logger, sockets_a_cerrar, 2);
     return 0;
 }

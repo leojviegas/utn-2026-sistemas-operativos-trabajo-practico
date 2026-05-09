@@ -4,7 +4,11 @@
 #include <utils/hello.h>
 #include <utils/protocolos.h>
 #include <commons/log.h>
-#include <pthread.h>
+#include <semaphore.h>
+
+#include "pcb.h"
+#include "colas_estado.h"
+#include "iniciar_modulos.h"
 
 typedef struct {
     t_log *logger;

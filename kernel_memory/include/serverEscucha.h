@@ -4,7 +4,18 @@
 #include <utils/hello.h>
 #include <commons/log.h>
 
+typedef struct {
+    t_log *logger;
+    int socket_servidor;
+    char *server_name;
+} args_servidor;
 
-int server_escuchar(t_log*logger, char* server_name,int socket_servidor);
+typedef struct {
+    t_log *logger;
+    int cliente_fd;
+    char *server_name;
+} args_cliente;
+
+void* servidor_escucha(void* args);
 
 #endif

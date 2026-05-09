@@ -13,6 +13,7 @@ typedef struct
     char *puerto_kernel_scheduler;
     char *ip_kernel_scheduler;
     char *log_level;
+    char *planification_algorithm;
 
 }t_config_kernel_scheduler;
 
@@ -25,5 +26,7 @@ char*  obtener_puerto_kernel_memory();
 char*  obtener_log_level();
 char* obtener_puerto_kernel_scheduler();
 char* obtener_ip_kernel_scheduler();
+char *obtener_algoritmo_planificacion();
+
 
 #endif

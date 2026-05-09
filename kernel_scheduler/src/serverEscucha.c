@@ -11,13 +11,7 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
         }
 
         switch(cop){
-            case HANDSHAKE_CPU:{
-                int id_cpu;
-                recv(socket_cliente, &id_cpu, sizeof(int), 0);
-                log_info(logger, "## CPU %d Conectada al Kernel Scheduler", id_cpu);
-                break;
-            }
-            //Aca podemos agregar nuevas conexiones por ejemplo, la de IO, siempre y cuando lo definamos en protocolos.h del utils
+
             case MENSAJE:{
                 char* mensaje;
                 if(!recv_mensajeConexion(socket_cliente, &mensaje)){
@@ -28,11 +22,101 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
                 }
                 break;
             }
+
+            /*----------------------------------------PROCESOS---------------------------------*/
+
+            /*
+            case NEW_PROCESS:{
+                int pid;
+                char* path;
+                int prioridad;
+                t_pcb* pcb;
+
+                recv_new_process(socket_cliente, pid, path, prioridad);
+                log_info(logger,"Llego un proceso con un pid: %d \n", pcb->pid);
+
+                pcb = pcb_crear(pid, path, prioridad);
+               
+                pthread_mutex_lock(&mutex_colas);
+                list_add(cola_new,pcb0);
+                pthread_mutex_unlock(&mutex_colas);
+                
+                sem_post(&sem_procesos_new);
+                
+                break;
+            }
+             */
+
+            /*-----------------------------------------------CPU--------------------------------*/
+
+            case HANDSHAKE_CPU:{
+                int id_cpu;
+                recv_mensaje_handshake(socket_cliente,&id_cpu);
+                log_info(logger, "## CPU %d Conectada al Kernel Scheduler", id_cpu);
+
+                //Me guardo las cpus conectadas para que cuando llegue una nueva 
+                //un proceso en la cola de listo la pueda usar
+                
+                list_add(cpus_libres, (void*)(intptr_t) socket_cliente);
+
+
+                sem_post(&sem_cpus_libres);
+
+                break;
+            }
+            //Aca podemos agregar nuevas conexiones por ejemplo, la de IO, siempre y cuando lo definamos en protocolos.h del utils
+     
+            /*----------------------------------------IO------------------------------------------*/
+
+
             case HANDSHAKE_IO:{
                 int dato;
-                recv(socket_cliente, &dato, sizeof(int), 0);
+                //TODO: HACER UN HANDSHAKE PARA EL IOcd 
+                
+                recv_mensaje_handshake(socket_cliente,&dato);
                 log_info(logger, "## IO Conectada al Kernel Scheduler");
                 break;
+            }
+            
+            case MENSAJE_STDIN:{
+                char *mensaje;
+                int pid;
+                
+                recv_mensaje_stdin(socket_cliente, &pid, &mensaje);
+                log_info(logger,"Mensaje del STDIN: %s", mensaje);
+                
+                pthread_mutex_lock(&mutex_colas);
+                t_pcb *pcb = find_by_pid(cola_block,pid);
+                pthread_mutex_unlock(&mutex_colas);
+
+               // send_datos_guardar_en_kernel_memory(socket_kernel_memory,pcb->pid,pcb->direccion_logica,mensaje); TODO: Le mandamos a memoria la direccion logica donde debe guardar el dato
+
+                free(mensaje);
+                break;
+            }
+            
+            case FIN_IO:{
+                int pid;
+
+
+                recv_fin_io(socket_cliente, &pid);
+                log_info(logger, "## (%d) finalizó IO y pasa a READY / SUSP. READY", pid);
+
+                pthread_mutex_lock(&mutex_colas);
+                t_pcb *pcb = find_by_pid(cola_block,pid); //Busco el pid, relacionado con el proceso que termino de hacer la I/O
+                pthread_mutex_unlock(&mutex_colas);
+
+                if(pcb !=NULL){
+                    cambiar_estado(pcb,READY);
+                    sem_post(&sem_procesos_ready);
+                }else{
+                    pcb = find_by_pid(cola_susp_block,pid);
+                    if(pcb) cambiar_estado(pcb,SUSP_READY);
+                    sem_post(&sem_procesos_susp_ready);
+                }
+
+                break;
+            
             }
             default:
                 break;
@@ -79,3 +163,4 @@ void* servidor_escucha(void* args){
 
     return NULL;
 }
+

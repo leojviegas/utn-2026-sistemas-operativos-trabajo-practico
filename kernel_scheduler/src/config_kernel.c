@@ -16,6 +16,7 @@ void crear_config(char* archivo_config){
     config.puerto_kernel_scheduler = strdup(config_get_string_value(config_temporal, "PUERTO_KERNEL_SCHEDULER"));
     config.ip_kernel_scheduler = strdup(config_get_string_value(config_temporal, "IP_KERNEL_SCHEDULER"));
     config.log_level = strdup(config_get_string_value(config_temporal, "LOG_LEVEL"));
+    config.planification_algorithm = strdup(config_get_string_value(config_temporal, "PLANIFICATION_ALGORITHM"));
 
 
     config_destroy(config_temporal);
@@ -42,5 +43,8 @@ char* obtener_log_level(){
     return config.log_level;
 }
 
+char *obtener_algoritmo_planificacion(){
+    return config.planification_algorithm;
+}
 
 

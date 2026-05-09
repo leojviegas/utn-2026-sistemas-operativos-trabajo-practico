@@ -81,7 +81,7 @@ int crear_conexion(t_log* logger,const char* server_name,char *ip, char* puerto)
 	if(connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen) == -1){
 		log_error(logger,"Error al conectar al %s\n",server_name);
 		freeaddrinfo(server_info);
-		return 0;
+		return -1;
 	}else{
 		log_info(logger,"## Conectado en %s %s %s \n",ip,puerto,server_name);
 	}
