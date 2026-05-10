@@ -12,6 +12,7 @@ typedef struct
     char *puerto_kernel_memory;
 
     char *log_level;
+    int segment_max_size;
 
 }t_config_kernel_memory;
 
@@ -22,5 +23,6 @@ void crear_config(char* archivo_config);
 char*  obtener_ip_kernel_memory();
 char*  obtener_puerto_kernel_memory();
 char*  obtener_log_level();
+int obtener_segment_max_size();
 
 #endif

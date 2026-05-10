@@ -383,6 +383,8 @@ bool enviar_contexto_a_memoria(int socket, t_contexto* contexto){
 }
 
 t_contexto* recibir_contexto(int socket){
+    op_code cop = obtener_op_code(socket); // Consumimos el opcode
+
     void* payload = obtener_payload(socket);
     int offset = 0;
     int size;

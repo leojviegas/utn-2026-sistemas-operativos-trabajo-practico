@@ -43,12 +43,76 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
             int id_cpu;
             recv_mensaje_handshake(socket_cliente,&id_cpu);
             log_info(logger,"## CPU %d Conectada",id_cpu);
+            
+            // Mandamos el tamaño maximo de segmento que espera la CPU
+            int segment_max_size = obtener_segment_max_size();
+            send(socket_cliente, &segment_max_size, sizeof(int), 0);
             break;
         }
         case HANDSHAKE_SWAP:{
             int dato;
             recv_mensaje_handshake(socket_cliente,&dato);
             log_info(logger,"## SWAP Conectada");
+            break;
+        }
+        case FETCH_INSTRUCCION: {
+            void* payload = obtener_payload(socket_cliente);
+            if (payload == NULL) break;
+            
+            int offset = 0;
+            uint32_t pid_fetch = obtener_un_entero(payload, &offset);
+            uint32_t pc_fetch = obtener_un_entero(payload, &offset);
+            destruir_payload(payload);
+            
+            log_info(logger, "Pedido de instruccion de PID: %u, PC: %u (MOCK)", pid_fetch, pc_fetch);
+            
+            // MOCK INSTRUCCION: Devolvemos una instrucción válida (por ej. SET) y luego EXIT para que termine.
+            char* instruccion_mock = "SET EAX 1"; 
+            if(pc_fetch > 0) instruccion_mock = "EXIT";
+            
+            send_mensajeConexion(socket_cliente, instruccion_mock);
+            break;
+        }
+        case PEDIR_CONTEXTO: {
+            void* payload = obtener_payload(socket_cliente);
+            if (payload == NULL) break;
+            
+            int offset = 0;
+            int pid_contexto = obtener_un_entero(payload, &offset);
+            destruir_payload(payload);
+            
+            log_info(logger, "Pedido de contexto de PID: %d (MOCK)", pid_contexto);
+            
+            // MOCK CONTEXTO: Creamos un contexto vacío y lo enviamos
+            t_contexto* contexto_mock = malloc(sizeof(t_contexto));
+            memset(contexto_mock, 0, sizeof(t_contexto));
+            contexto_mock->pid = pid_contexto;
+            contexto_mock->pc = 0;
+            contexto_mock->tabla_segmentos = list_create();
+            
+            enviar_contexto_a_memoria(socket_cliente, contexto_mock);
+            
+            list_destroy(contexto_mock->tabla_segmentos);
+            free(contexto_mock);
+            break;
+        }
+        case ACTUALIZAR_CONTEXTO: {
+            void* payload = obtener_payload(socket_cliente);
+            if(payload == NULL) break;
+            
+            int offset = 0;
+            int size;
+            
+            uint32_t pid_recibido, pc_recibido;
+            size = obtener_size(payload, &offset);
+            memcpy(&pid_recibido, payload + offset, sizeof(uint32_t)); offset += size;
+            size = obtener_size(payload, &offset);
+            memcpy(&pc_recibido, payload + offset, sizeof(uint32_t)); offset += size;
+            
+            log_info(logger, "Actualizacion de contexto de PID: %u, PC: %u (MOCK)", pid_recibido, pc_recibido);
+            
+            destruir_payload(payload);
+            break;
         }
         default:
             break;

@@ -3,6 +3,8 @@
 
 #include <utils/hello.h>
 #include <commons/log.h>
+#include <pthread.h>
+#include "config_kernel_memory.h"
 
 typedef struct {
     t_log *logger;
