@@ -27,6 +27,10 @@
     {
       "name": "utils",
       "path": "utils"
+    },
+    {
+      "name": "enunciado.md",
+      "path": "enunciado.md"
     }
   ],
   "settings": {
