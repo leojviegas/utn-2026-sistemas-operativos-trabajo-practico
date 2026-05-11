@@ -87,6 +87,29 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
     }
 
     /*---------------------LOGICA DEL CPU---------------------------*/
+
+    // --- INICIO PRUEBA TEMPORAL ---
+    log_info(logger, "[PRUEBA] Pidiendo contexto a Kernel Memory de PID 1...");
+    send_pedir_contexto(socket_km, 1);
+    t_contexto* ctx_prueba = recibir_contexto(socket_km);
+    log_info(logger, "[PRUEBA] Contexto recibido exitosamente! PID: %d, PC: %d", ctx_prueba->pid, ctx_prueba->pc);
+
+    log_info(logger, "[PRUEBA] Pidiendo instruccion (Fetch) para PID 1, PC 0...");
+    send_pedir_instruccion(socket_km, 1, 0);
+    char* instruccion_prueba = recibir_instruccion(socket_km);
+    log_info(logger, "[PRUEBA] Instruccion recibida: %s", instruccion_prueba);
+    free(instruccion_prueba);
+
+    log_info(logger, "[PRUEBA] Actualizando contexto en Kernel Memory...");
+    ctx_prueba->pc = 1; // Modificamos el PC para simular ejecucion
+    enviar_contexto_a_memoria(socket_km, ctx_prueba);
+    log_info(logger, "[PRUEBA] Contexto actualizado enviado exitosamente!");
+    
+    destruir_contexto(ctx_prueba);
+    // --- FIN PRUEBA TEMPORAL ---
+
+
+
     log_info(logger, "CPU listo para recibir procesos del Kernel.");
     
     while(1){
