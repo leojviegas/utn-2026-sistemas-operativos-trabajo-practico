@@ -14,7 +14,7 @@ void crear_config(char* archivo_config){
     config.ip_kernel_memory = strdup(config_get_string_value(config_temporal, "IP_KERNEL_MEMORY"));
     config.puerto_kernel_memory = strdup(config_get_string_value(config_temporal, "PUERTO_KERNEL_MEMORY"));
     config.log_level = strdup(config_get_string_value(config_temporal, "LOG_LEVEL"));
-
+    config.segment_max_size = config_get_int_value(config_temporal, "SEGMENT_MAX_SIZE");
 
     config_destroy(config_temporal);
     return;
@@ -30,6 +30,10 @@ char*  obtener_puerto_kernel_memory(){
 
 char* obtener_log_level(){
     return config.log_level;
+}
+
+int obtener_segment_max_size(){
+    return config.segment_max_size;
 }
 
 

@@ -1,4 +1,5 @@
 #include "../include/serverEscucha.h"
+#include "../include/config_kernel_memory.h"
 
 static void procesarConexion(t_log *logger, char* server_name, int socket_cliente){
     op_code cop;
@@ -43,6 +44,12 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
             int id_cpu;
             recv_mensaje_handshake(socket_cliente,&id_cpu);
             log_info(logger,"## CPU %d Conectada",id_cpu);
+
+            // La CPU necesita SEGMENT_MAX_SIZE para que la MMU pueda calcular
+            // num_segmento y desplazamiento. Sin esto, no puede arrancar el
+            // ciclo de instruccion.
+            send_mensaje_handshake(socket_cliente, HANDSHAKE_CPU, obtener_segment_max_size());
+            log_info(logger,"## Envio SEGMENT_MAX_SIZE=%d a CPU %d", obtener_segment_max_size(), id_cpu);
             break;
         }
         case HANDSHAKE_SWAP:{

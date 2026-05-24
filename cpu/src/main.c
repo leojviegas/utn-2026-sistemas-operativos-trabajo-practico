@@ -75,11 +75,24 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
         op_code handshake_cpu = HANDSHAKE_CPU;
         int id_cpu_int = atoi(id_cpu);
         send_mensaje_handshake(socket_km, handshake_cpu, id_cpu_int);
-        
-        
-        recv(socket_km, &tam_max_segmento_global, sizeof(int), 0);
-        log_info(logger, "Tam. max. de segmento recibido: %d", tam_max_segmento_global);
-        //tam_max_segmento_global=256; //Valor de prueba
+
+        // Kernel Memory responde con un paquete que trae HANDSHAKE_CPU como opcode
+        // y SEGMENT_MAX_SIZE como payload. Sin esto la MMU no puede traducir
+        // direcciones logicas a fisicas (necesita el tam_max para el modulo).
+        op_code respuesta_km = obtener_op_code(socket_km);
+        if (respuesta_km != HANDSHAKE_CPU) {
+            log_error(logger, "Respuesta inesperada de Kernel Memory en handshake: %d", respuesta_km);
+            int sockets_a_cerrar[] = {socket_km, socket_ks, socket_ms};
+            terminar_programa(logger, sockets_a_cerrar, 3);
+            return EXIT_FAILURE;
+        }
+
+        if (!recv_mensaje_handshake(socket_km, &tam_max_segmento_global)) {
+            log_error(logger, "Fallo al recibir SEGMENT_MAX_SIZE de Kernel Memory");
+            int sockets_a_cerrar[] = {socket_km, socket_ks, socket_ms};
+            terminar_programa(logger, sockets_a_cerrar, 3);
+            return EXIT_FAILURE;
+        }
 
         log_info(logger, "Conectado a Kernel Memory. Tam. Max. Seg: %d", tam_max_segmento_global);
     } else {

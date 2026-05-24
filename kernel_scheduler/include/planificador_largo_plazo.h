@@ -2,6 +2,7 @@
 #define PLANIFICADOR_LARGO_PLAZO
 
 #include <commons/log.h>
+#include <stdbool.h>
 #include "colas_estado.h"
 #include <utils/protocolos.h>
 #include <unistd.h>
@@ -12,6 +13,7 @@ typedef struct{
 
 }args_planificador_largo_plazo;
 
+extern volatile bool shutdown_por_bsod;
 
 void *planificador_largo_plazo(void *args);
 void *atencion_blue_screen(void *args);
