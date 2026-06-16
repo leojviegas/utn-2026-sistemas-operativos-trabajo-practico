@@ -54,9 +54,7 @@ typedef enum{
     ESTRUCTURAS_LIBERADAS,
 
     //Interrupcion
-    DESALOJO_COMPACTACION,
-    DESALOJO_FINALIZAR,
-    FIN_COMPACTACION,
+    COMPACTACION_FINALIZADA,
 
     //Mensajes entre corto plazo y kernel memory
     INIT_PROC,
@@ -64,7 +62,8 @@ typedef enum{
     PEDIDO_LECTURA_EN_MEMORIA,
     PEDIDO_ESCRITURA_EN_MEMORIA,
     ENVIO_DE_DATO,
-    COMPACTACION,
+    DESALOJO_POR_COMPACTACION_FINALIZADO,
+    OUT_OF_MEMORY,
     DESALOJO,
     
 
@@ -104,14 +103,15 @@ typedef struct {
 
 typedef enum {
     PROC_CREADO_OK = 0, //exitoso
-    PROC_CREADO_ERROR = -1, // fallo al crear
-    PROC_NECESITA_COMPACTACION = 1 //no hay espacio contiguo, requerimos compactacion
+    PROC_CREADO_ERROR = -1 // fallo al crear
 } t_resultado_proc;
 
 typedef enum {
     DESUSPENSION_SIN_ESPACIO = 0, //no hay espacio, el proceso sigue en SWAP
     DESUSPENSION_OK = 1 //segmentos restaurados en memoria, va a pasar a ready
 } t_resultado_desuspension;
+
+#define SE_REQUIERE_DESALOJO_POR_COMPACTACION -1
 
 
 t_paquete* crear_paquete(op_code codp);
@@ -224,9 +224,9 @@ bool recv_liberar_estructuras(int socket, int *pid);
 bool send_compactacion_kernel_memory(int socket);
 bool recv_compactacion_kernel_memory(int socket);
 
-bool send_fin_kernel_memory(int socket);
+bool send_fin_compactacion_kernel_memory(int socket);
 bool recv_fin_compactacion_kernel_memory(int socket);
-
+bool send_out_of_memory(int socket);
 
 // ==============================Kernel Scheduler(CORTO PLAZO) <-> Kernel Memory================================
 

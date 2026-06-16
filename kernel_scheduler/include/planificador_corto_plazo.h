@@ -12,7 +12,6 @@
 #include <stdint.h>
 #include <unistd.h>
 
-#define SIN_ESPACIO -1
 
 
 typedef struct 

@@ -264,19 +264,17 @@ int asignar_espacio_en_memoria(int pid, int id_segmento, int tamanio_segmento) {
 
     if (espacio_libre_total_en_memoria < tamanio_segmento) { // si el espacio libre total en memoria < tamanio_segmento
         // NO HAY ESPACIO EN MEMORIA, devolver opcode SIN_ESPACIO (segun el issue de facu este escenario no lo van a testear)
-        log_error(logger, "No hay espacio suficiente en memoria para asignar el segmento. Espacio libre total: %d bytes, Tamaño del segmento: %d bytes", espacio_libre_total_en_memoria, tamanio_segmento);
         pthread_mutex_unlock(&mutex_lista_bloques_de_memoria);
-        return -1;
+        log_error(logger, "No hay espacio suficiente en memoria para asignar el segmento. Espacio libre total: %d bytes, Tamaño del segmento: %d bytes", espacio_libre_total_en_memoria, tamanio_segmento);
+        return OUT_OF_MEMORY;
     }
 
     else { // si el espacio libre total en memoria >= tamanio_segmento...
         bloque_libre_mas_grande = obtener_bloque_libre_mas_grande();
         if (calcular_tamanio_bloque(bloque_libre_mas_grande) < tamanio_segmento) { // si el hueco mas grande  encontrado es < tamanio_segmento
-            // DISPARAR COMPACTACION: implementar despues
-            /* code */
-            log_error(logger, "compactacion necesaria pero no implementada");
             pthread_mutex_unlock(&mutex_lista_bloques_de_memoria);
-            return -1;
+            log_error(logger, "Compactacion necesaria: se realiza el pedido de desalojo por compactacion al kernel scheduler...");
+            return SE_REQUIERE_DESALOJO_POR_COMPACTACION;
         }
         else { // sino (si el hueco mas grande es >= tamanio_segmento --> en algun bloque libre (hueco) el segmento sí va a entrar)
             int base_nuevo_segmento;

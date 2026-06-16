@@ -1252,7 +1252,7 @@ bool recv_mem_free_cpu(int socket,int *pid,int *id_segmento){
 }
 
 bool send_compactacion_kernel_memory(int socket){
-    t_paquete *paquete = crear_paquete(COMPACTACION);    
+    t_paquete *paquete = crear_paquete(DESALOJO_POR_COMPACTACION_FINALIZADO);    
     //no agrega payload
     return enviar_paquete(paquete,socket);
 
@@ -1260,18 +1260,14 @@ bool send_compactacion_kernel_memory(int socket){
 
 bool recv_compactacion_kernel_memory(int socket){
     
-    op_code codp = obtener_op_code(socket);
-
-    if(codp != COMPACTACION) return false;
-
     void *payload = obtener_payload(socket);
     if(payload != NULL) destruir_payload(payload);
     
     return true;
 }
 
-bool send_fin_kernel_memory(int socket){
-    t_paquete *paquete = crear_paquete(FIN_COMPACTACION);    
+bool send_fin_compactacion_kernel_memory(int socket){
+    t_paquete *paquete = crear_paquete(COMPACTACION_FINALIZADA);    
     //no agrega payload
     return enviar_paquete(paquete,socket);
 
@@ -1280,13 +1276,19 @@ bool send_fin_kernel_memory(int socket){
 bool recv_fin_compactacion_kernel_memory(int socket){
     op_code codp = obtener_op_code(socket);
 
-    if(codp != FIN_COMPACTACION) return false;
+    if(codp != COMPACTACION_FINALIZADA) return false;
 
     void *payload = obtener_payload(socket);
     if(payload != NULL) destruir_payload(payload);
     
     return true;
 }
+
+bool send_out_of_memory(int socket){
+    t_paquete *paquete = crear_paquete(OUT_OF_MEMORY);
+    return enviar_paquete(paquete,socket);
+}
+
 
 bool send_desalojo_cpu(int socket, int pid){
     t_paquete *paquete = crear_paquete(DESALOJO);    

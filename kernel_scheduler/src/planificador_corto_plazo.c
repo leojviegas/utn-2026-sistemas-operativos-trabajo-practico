@@ -364,22 +364,7 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
 
                         return 0;
                     }
-                  
-                    case DESALOJO_COMPACTACION:{
 
-                    int pid;
-                    
-                    recv_desalojo_cpu(socket_cpu, &pid);
-
-                    cambiar_estado_al_principio(pcb, READY, false);
-
-                    sem_post(&sem_procesos_ready);
-
-                    liberar_cpu(socket_cpu);
-
-                    return 0;
-
-                    }
 
                     case MUTEX_CREATE:{
                         
@@ -591,7 +576,7 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                             send_executar_proceso_en_cpu(socket_cpu, pcb->pid);
                             return 1; 
 
-                        } else if(direccion_fisica_nuevo_segmento == SIN_ESPACIO){
+                        } else if(direccion_fisica_nuevo_segmento == SE_REQUIERE_DESALOJO_POR_COMPACTACION){
                             log_info(logger, "## Inicio compactacion");
 
                             if(!list_is_empty(cpus_usadas)) {
