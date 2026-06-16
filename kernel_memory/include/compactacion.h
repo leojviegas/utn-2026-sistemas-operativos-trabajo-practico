@@ -1,5 +1,5 @@
-#ifndef SEGMENTOS_H_
-#define SEGMENTOS_H_
+#ifndef COMPACTACION_H_
+#define COMPACTACION_H_
 
 
 #include <stdlib.h>
