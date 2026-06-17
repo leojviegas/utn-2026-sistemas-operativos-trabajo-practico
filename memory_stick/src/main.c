@@ -12,10 +12,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     char* ip_km;
     char* puerto_km;
 
-    //Inicializo logger y config
-    t_log* logger;
-
-   
+    //Inicializo config
 
     //Comprobamos que se hayan pasado los parametros correctamente
     if(argc!=3){
@@ -39,7 +36,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     /*--------------------CONFIG---------------------------*/
     crear_config(argv[1]);
 
-    logger = log_create("memory_stick.log","memory_stick",true,log_level_from_string(obtener_log_level()));
+    crear_logger();
 
     log_info(logger, "## Memory Stick de %d bytes conectada", tam_memoria);
 
@@ -54,7 +51,8 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     } else {
         log_error(logger, "Fallo al conectar con KM. Abortando.");
         int sockets_a_cerrar[] = {socket_km};
-        terminar_programa(logger, sockets_a_cerrar, 1);
+        terminar_programa(NULL, sockets_a_cerrar, 1);
+        destruir_logger();
         free(espacio_memoria);
         return EXIT_FAILURE;
     }
@@ -68,20 +66,22 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
         log_error(logger, "Error al iniciar el servidor MS. Terminando programa...");
         free(espacio_memoria);
         int sockets_a_cerrar[] = {socket_km};
-        terminar_programa(logger, sockets_a_cerrar, 1);
+        terminar_programa(NULL, sockets_a_cerrar, 1);
+        destruir_logger();
         return EXIT_FAILURE;
     }
 
     log_info(logger,"Servidor (MS) listo para recibir cliente");
 
 
-    while(server_escuchar(logger,"Memory Stick",socket_servidor)); //TODO
+    while(server_escuchar("Memory Stick",socket_servidor)); //TODO
 
     /*---------------------LIMPIEZA---------------------------*/
     free(espacio_memoria);
 
 
     int sockets_a_cerrar[] = {socket_km, socket_servidor};
-    terminar_programa(logger, sockets_a_cerrar, 2);
+    terminar_programa(NULL, sockets_a_cerrar, 2);
+    destruir_logger();
     return 0;
 }

@@ -1,6 +1,6 @@
 #include "../include/serverEscucha.h"
 
-static void procesarConexion(t_log *logger, char* server_name, int socket_cliente){
+static void procesarConexion(char* server_name, int socket_cliente){
     op_code cop;
 
     while(socket_cliente != -1){ //Mantiene la conexion con el CPU especifico
@@ -35,11 +35,11 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
 }
 
 
-int server_escuchar(t_log*logger, char* server_name,int socket_servidor){
+int server_escuchar(char* server_name,int socket_servidor){
     
     int cliente_fd = esperar_cliente(logger,server_name,socket_servidor);
     if (cliente_fd != -1) {
-        procesarConexion(logger,server_name,cliente_fd);
+        procesarConexion(server_name,cliente_fd);
         return 1;
     }
     return 0; // Terminate loop if accept fails

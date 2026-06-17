@@ -1,6 +1,6 @@
-#include "../include/config_stick.h"
+#include "../include/config_memory_stick.h"
 
-t_config_stick config; 
+t_config_memory_stick config; 
 
 void crear_config(char* archivo_config){
     t_config* config_temporal = config_create(archivo_config);
