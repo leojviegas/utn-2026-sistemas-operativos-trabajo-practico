@@ -11,6 +11,7 @@
 #include <commons/string.h>
 #include <utils/contexto.h>
 #include "../include/logger_kernel_memory.h"
+ #include <semaphore.h>
 #include "main.h"
 
 #include "procesos.h"
@@ -23,6 +24,9 @@
 typedef struct {
     int id_stick;
     int tamanio;
+    int socket_cliente;
+    sem_t semaforo_para_respuesta;
+    char* ultimo_dato_leido;
 } t_memory_stick;
 
 //bloques de memoria fisica TOTAL (libre u ocupado). Representan como el kernel memory ve a las sticks (como 1 sola memoria contigua)
@@ -58,7 +62,7 @@ void inicializar_lista_bloques_de_memoria();
 // =========================================================
 // FUNCIONES DE MEMORY STICKS
 // =========================================================
-t_memory_stick* crear_memory_stick(int tamanio);
+t_memory_stick* crear_memory_stick(int tamanio, int socket);
 int obtener_nuevo_id_memory_stick();
 void agregar_memory_stick_a_lista(t_memory_stick* nuevo_memory_stick);
 void eliminar_memory_stick_de_lista(int id_stick);

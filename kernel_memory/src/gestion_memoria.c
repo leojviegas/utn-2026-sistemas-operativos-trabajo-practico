@@ -63,10 +63,15 @@ void inicializar_lista_bloques_de_memoria() {
 // FUNCIONES DE MEMORY STICKS
 // =========================================================
 
-t_memory_stick* crear_memory_stick(int tamanio) {
+t_memory_stick* crear_memory_stick(int tamanio, int socket) {
     t_memory_stick* nuevo_memory_stick = malloc(sizeof(t_memory_stick));
     nuevo_memory_stick->id_stick = obtener_nuevo_id_memory_stick();
     nuevo_memory_stick->tamanio = tamanio;
+    nuevo_memory_stick->socket_cliente = socket;
+    
+    // Inicializar el semáforo en 0 (esperando respuesta)
+    sem_init(&nuevo_memory_stick->semaforo_para_respuesta, 0, 0);
+    
     return nuevo_memory_stick;
 }
 

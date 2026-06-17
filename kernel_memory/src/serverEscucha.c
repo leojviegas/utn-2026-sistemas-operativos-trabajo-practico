@@ -92,7 +92,7 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
             recv_mensaje_handshake(socket_cliente,&tamanio);
             log_info(logger, "## Memory Stick de %d bytes Conectada",tamanio);
             
-            t_memory_stick* nuevo_memory_stick = crear_memory_stick(tamanio);
+            t_memory_stick* nuevo_memory_stick = crear_memory_stick(tamanio, socket_cliente);
             agregar_memory_stick_a_lista(nuevo_memory_stick);
             tipo_cliente = MEMORY_STICK;
             nombre_cliente = "Memory Stick";
@@ -294,8 +294,20 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
             log_info(logger, "## PID: %d - Lectura - Dir. Física: %d, Tamaño a leer: %d", pid, dir_fisica, tamanio_a_leer);
             
             char* dato_memoria = leer_memoria_en_stick(dir_fisica, tamanio_a_leer);
+
             send_dato_memoria_encontrado(socket_cliente, dato_memoria);
             free(dato_memoria);
+            break;
+        }
+        case RESPUESTA_LECTURA_EN_STICK: {
+
+
+
+
+
+
+
+            
             break;
         }
         case PEDIDO_ESCRITURA_EN_MEMORIA:{
@@ -311,6 +323,19 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
             send_mensajeConexion(socket_cliente, confirmacion);
             free(dato_a_guardar);
             free(confirmacion);
+            break;
+        }
+        case RESPUESTA_ESCRITURA_EN_STICK: {
+
+
+
+
+
+
+
+
+
+
             break;
         }
         case DESUSPENDER_PROCESO: {
