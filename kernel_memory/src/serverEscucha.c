@@ -301,13 +301,34 @@ static void procesarConexion(t_log *logger, char* server_name, int socket_client
         }
         case RESPUESTA_LECTURA_EN_STICK: {
 
+            //algun send
+            /*
+             La lógica planteada es correcta en su concepción, pero requiere de algunos ajustes técnicos. A continuación, el detalle de las observaciones sobre tus comentarios:                                          
+                                                                                                                                                                                                               
+  1. En  gestion_memoria.c :                                                                                                                                                                                   
+  La estrategia de enviar la petición mediante una función  send  y luego bloquear la ejecución llamando a  sem_wait  es la manera adecuada de manejarlo. Sin embargo, debes contemplar lo siguiente:          
+      • Antes de realizar el envío, necesitarás la lógica para determinar a qué estructura  t_memory_stick  corresponde la  dir_fisica . De ahí obtendrás el  socket_cliente  que requiere el  send .          
+      • El nombre del semáforo declarado en la estructura es  semaforo_para_respuesta  en lugar de  sem_respuesta .
+      • Una vez que el  sem_wait  se destrabe (después de que llegue la respuesta), la función  leer_memoria_en_stick  debería retornar el contenido guardado en  stick->ultimo_dato_leido .
+  2. En  serverEscucha.c  (caso  RESPUESTA_LECTURA_EN_STICK ):
+  El comentario  //algun send  no aplica en este caso. Puesto que estás procesando la respuesta proveniente de la Memory Stick, lo que corresponde aquí es llamar a una función de tipo recv para obtener el   
+  payload  enviado a través del socket.
+  Luego de recibir ese dato, es correcto asignarlo a  stick->ultimo_dato_leido  y ejecutar  sem_post(&stick->semaforo_para_respuesta) . Ese  sem_post  será el responsable de destrabar el hilo que quedó a la 
+  espera en el punto 1.
+  3. En  protocolos.c :
+      • Las firmas de las funciones  send_...  y  recv_...  deben incluir el  int socket  como parámetro inicial para saber por qué canal comunicarse.
+      • Ten en cuenta que vas a necesitar al menos dos pares de funciones en el protocolo para la lectura: un par  send/recv  para la petición (donde el Kernel Memory hace  send  y la Memory Stick hace  recv
+      ) y otro par  send/recv  para la respuesta (donde la Memory Stick hace el  send  con el dato leído, y el Kernel Memory hace el  recv  dentro del switch de  serverEscucha.c ).
+  
+
+            */
 
 
 
 
 
-
-            
+            //stick->ultimo_dato_leido = payload;                                                                                                                                       
+            //sem_post(&stick->sem_respuesta); 
             break;
         }
         case PEDIDO_ESCRITURA_EN_MEMORIA:{

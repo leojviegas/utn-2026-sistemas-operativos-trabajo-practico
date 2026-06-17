@@ -119,11 +119,32 @@ uint32_t obtener_MEMORIA_REAL_TOTAL() {
 }
 
 char* leer_memoria_en_stick(int dir_fisica, int tamanio_a_leer) {
-    return strdup("DATO_MOCK");
+    //return strdup("DATO_MOCK");
+
+    //send_leer_memoria_en_stick(dir_fisica, tamanio_a_leer) .
+    //sem_wait(&stick->sem_respuesta) .
+
+
+
+
+
+
+    return;
 }
 
 char* escribir_memoria_en_stick(int dir_fisica, char* dato_a_guardar) {
-    return strdup("OK_MOCK");
+    //return strdup("OK_MOCK");
+
+    
+    //send_escribir_memoria_en_stick(dir_fisica, dato_a_guardar) .
+    //sem_wait(&stick->sem_respuesta) .
+
+
+
+
+
+    
+    return;
 }
 
 // =========================================================

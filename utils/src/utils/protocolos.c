@@ -887,6 +887,28 @@ bool recv_segmento_alloqueado_en_memoria(int socket, int* direccion_segmento){
 }
 
 
+bool send_leer_memoria_en_stick(){
+    //opcode LECTURA_EN_STICK
+    //TODO
+
+}
+
+bool recv_leer_memoria_en_stick(){
+    //TODO
+
+}
+
+bool send_escribir_memoria_en_stick(){
+    //opcode ESCRITURA_EN_STICK
+    //TODO
+
+}
+
+bool recv_escribir_memoria_en_stick(){
+    //TODO
+
+}
+
 bool send_liberar_espacio_en_memoria(int socket,int pid,int id_segmento){
     
     t_paquete *paquete = crear_paquete(MEM_FREE);
