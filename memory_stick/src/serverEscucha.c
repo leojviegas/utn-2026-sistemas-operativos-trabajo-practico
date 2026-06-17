@@ -35,11 +35,34 @@ static void procesarConexion(char* server_name, int socket_cliente){
 }
 
 
-int server_escuchar(char* server_name,int socket_servidor){
-    
-    int cliente_fd = esperar_cliente(logger,server_name,socket_servidor);
+typedef struct {
+    char* server_name;
+    int cliente_fd;
+} args_cliente;
+
+static void* procesar_cliente(void* args) {
+    args_cliente* contexto = (args_cliente*) args;
+    procesarConexion(contexto->server_name, contexto->cliente_fd);
+    close(contexto->cliente_fd);
+    free(contexto);
+    return NULL;
+}
+
+int server_escuchar(char* server_name, int socket_servidor) {
+    int cliente_fd = esperar_cliente(logger, server_name, socket_servidor);
     if (cliente_fd != -1) {
-        procesarConexion(server_name,cliente_fd);
+        pthread_t tid_cliente;
+        args_cliente* args_cli = malloc(sizeof(args_cliente));
+        args_cli->server_name = server_name;
+        args_cli->cliente_fd = cliente_fd;
+
+        if (pthread_create(&tid_cliente, NULL, procesar_cliente, args_cli) != 0) {
+            log_error(logger, "Error al crear thread para cliente");
+            free(args_cli);
+            close(cliente_fd);
+        } else {
+            pthread_detach(tid_cliente);
+        }
         return 1;
     }
     return 0; // Terminate loop if accept fails

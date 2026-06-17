@@ -1,5 +1,5 @@
 #include "../include/logger_memory_stick.h"
-#include "../include/config_stick.h"
+#include "../include/config_memory_stick.h"
 #include <stdlib.h>
 
 t_log* logger = NULL;

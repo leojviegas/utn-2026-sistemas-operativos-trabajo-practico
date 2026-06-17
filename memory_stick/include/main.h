@@ -5,7 +5,7 @@
 //#include <utils/limpieza.h>
 #include "logger_memory_stick.h"
 #include "../include/serverEscucha.h"
-#include "config_stick.h"
+#include "config_memory_stick.h"
 
 
 #endif
