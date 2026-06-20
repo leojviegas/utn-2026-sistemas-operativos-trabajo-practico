@@ -1,5 +1,6 @@
 #include "../include/mmu.h"
 #include <utils/protocolos.h>
+#include <utils/sockets.h>
 #include <string.h>
 
 // ============================================================
@@ -161,8 +162,8 @@ bool mmu_escribir(uint32_t pid, uint32_t dir_logica, uint32_t tam, void* origen,
         int fd = obtener_socket_stick(f);
         if (fd == -1) { ok = false; break; }
 
-        if (!send_escritura_ms(fd, f->offset_local, f->bytes, origen + offset_buffer)) { ok = false; break; }
-        if (!recv_ok_ms(fd)) {
+        if (!send_mem_stick_write(fd, f->offset_local, origen + offset_buffer, f->bytes)) { ok = false; break; }
+        if (!recv_mem_stick_write_ok(fd)) {
             log_error(logger, "MMU: Error al escribir en Memory Stick %d", f->id_stick);
             ok = false; break;
         }
