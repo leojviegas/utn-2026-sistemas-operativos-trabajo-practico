@@ -6,5 +6,14 @@
 
 #include "config_cpu.h"
 #include "ciclo_instruccion.h"
+#include "mmu.h"
+
+#include <pthread.h>
+#include <commons/collections/list.h>
+
+extern t_list* lista_memory_sticks;
+extern pthread_mutex_t mutex_lista_sticks;
+
+void* monitorear_sticks(void* arg);
 
 #endif

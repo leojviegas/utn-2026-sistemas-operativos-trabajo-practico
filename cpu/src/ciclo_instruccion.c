@@ -10,7 +10,7 @@ void iniciar_ciclo_instruccion(int socket_ks, int socket_km, t_log *logger, t_co
     while (seguir_ejecutando)
     {
         // --- FECTH --- //
-        log_info(logger, "## PID: %u - FETCH: Program Counter: %u", contexto_actual->pid, contexto_actual->pc);
+        log_info(logger, "## PID: %u - FETCH - Program Counter: %u", contexto_actual->pid, contexto_actual->pc);
 
         // Pide y recibe la instruccion a ejecutar del KMemory
         send_pedir_instruccion(socket_km, contexto_actual->pid, contexto_actual->pc);
@@ -24,21 +24,27 @@ void iniciar_ciclo_instruccion(int socket_ks, int socket_km, t_log *logger, t_co
         }
 
         // --- DECODE --- //
-        char **instruccion_separada = string_split(instruccion_cruda, " "); // Separa la instruccion en partes
+        char **instruccion_separada = string_split(instruccion_cruda, " "); //Separa la instruccion en partes
         char *operacion = instruccion_separada[0];
 
-        log_info(logger, "## PID: %d - Ejecutando: %s", contexto_actual->pid, instruccion_cruda);
+        char *parametros = strchr(instruccion_cruda, ' ');
 
+        if (parametros != NULL) {
+            log_info(logger, "## PID: %d - Ejecutando: %s - %s", contexto_actual->pid, operacion, parametros + 1);
+        } else {
+            log_info(logger, "## PID: %d - Ejecutando: %s", contexto_actual->pid, operacion);
+        }
+        
         // --- EXECUTE --- //
         uint32_t valor_pc_previo = contexto_actual->pc;
         seguir_ejecutando = procesar_instruccion(logger, operacion, instruccion_separada, contexto_actual, socket_km, socket_ks);
 
         // --- ACTUALIZACION --- //
-        if (valor_pc_previo == contexto_actual->pc)
-        {                          // Si no hubo un salto a causa de una instruccion
-            contexto_actual->pc++; // Sigue el orden de ejecucion normal
-        }
-
+        if(valor_pc_previo == contexto_actual->pc)
+        { //Si no hubo un salto a causa de una instruccion
+            contexto_actual->pc++; //Sigue el orden de ejecucion normal
+        } 
+        
         // --- LIMPIEZA --- //
         string_array_destroy(instruccion_separada);
         free(instruccion_cruda);

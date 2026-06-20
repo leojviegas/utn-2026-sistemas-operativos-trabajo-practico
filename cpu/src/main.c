@@ -1,13 +1,13 @@
 #include "../include/main.h"
 
 int tam_max_segmento_global = 0;//Variable para almacenar el limite de tamaño de los segmentos
+t_list* lista_memory_sticks; //Lista de sticks conectados
+pthread_mutex_t mutex_lista_sticks;
+t_log* logger = NULL; // Global para que el hilo pueda acceder
+char* id_cpu_global;  // Global para el handshake de los sticks
 
 int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del config y su identificador para poder comunicarse con los demas
-
-    saludar("cpu");
-
-
-    char* id_cpu; //id propia del cpu
+    saludar("cpu"); 
 
     int socket_ms = -1;  //Socket para Memory Stick
     int socket_ks = -1;  //Socket para Kernel Scheduler
@@ -23,9 +23,6 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
 
     /*--------------------LOGGER---------------------------*/
 
-    //Inicializo las variables
-    t_log* logger = NULL; 
-
     if(argc!=3){//Si no recibo el config y el identificador por argumento, entonces esta mal inicializado.
         printf( "Cantidad de parametros incorrecta");
         //terminar_programa(logger, config, socket_ms);
@@ -36,14 +33,14 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
 
     logger = log_create("cpu.log","cpu",true,log_level_from_string(obtener_log_level()));
 
-    id_cpu = argv[2];
+    id_cpu_global = argv[2];
 
     log_info(logger,"Inicializacion del log de CPU");
 
-    log_info(logger, "CPU: %s intentando conectar a Memory Stick en IP: %s, puerto: %s", id_cpu, ip_ms = obtener_ip_memory_stick(), puerto_ms= obtener_puerto_memory_stick());
+    log_info(logger, "CPU: %s intentando conectar a Memory Stick en IP: %s, puerto: %s", id_cpu_global, ip_ms = obtener_ip_memory_stick(), puerto_ms= obtener_puerto_memory_stick());
 
     /*---------------------CONEXION A MEMORY STICK---------------------------*/
-    //Creo una conexion con el servidor Memory Stick
+    /*//Creo una conexion con el servidor Memory Stick
     socket_ms = crear_conexion(logger, "Memory Stick", obtener_ip_memory_stick(), obtener_puerto_memory_stick());
 
     if(socket_ms != -1){
@@ -51,17 +48,17 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
         log_info(logger, "Conectado a Memory Stick");
     } else {
         log_error(logger, "Fallo al conectar a Memory Stick");
-    }
+    }*/
 
     /*---------------------CONEXION A KERNEL SCHEDULER---------------------------*/
     //Creo una conexion con el servidor Kernel Scheduler
-    log_info(logger, "CPU: %s intentando conectar a Kernel Scheduler en IP: %s, puerto: %s", id_cpu, ip_ks = obtener_ip_kernel_scheduler(), puerto_ks = obtener_puerto_kernel_scheduler());
+    log_info(logger, "CPU: %s intentando conectar a Kernel Scheduler en IP: %s, puerto: %s", id_cpu_global, ip_ks = obtener_ip_kernel_scheduler(), puerto_ks = obtener_puerto_kernel_scheduler());
 
     socket_ks = crear_conexion(logger, "Kernel Scheduler", obtener_ip_kernel_scheduler(), obtener_puerto_kernel_scheduler());
     
     if(socket_ks != -1){
         op_code handshake_cpu = HANDSHAKE_CPU;
-        int id_cpu_int = atoi(id_cpu);
+        int id_cpu_int = atoi(id_cpu_global);
         send_mensaje_handshake(socket_ks, handshake_cpu, id_cpu_int);
         log_info(logger, "Conectado a Kernel Scheduler");
     } else {
@@ -76,7 +73,7 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
 
      if(socket_km != -1){
         op_code handshake_cpu = HANDSHAKE_CPU;
-        int id_cpu_int = atoi(id_cpu);
+        int id_cpu_int = atoi(id_cpu_global);
         send_mensaje_handshake(socket_km, handshake_cpu, id_cpu_int);
         
         
@@ -97,18 +94,25 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
         return EXIT_FAILURE;
     }
 
+    /*---------------------CONEXION A KERNEL MEMORY (CONTROL) Y HILO---------------------------*/
+    int socket_km_control = crear_conexion(logger, "Kernel Memory Control", obtener_ip_kernel_memory(), obtener_puerto_kernel_memory());
+    if(socket_km_control != -1){
+        lista_memory_sticks = list_create();
+        pthread_mutex_init(&mutex_lista_sticks, NULL);
+
+        pthread_t hilo_sticks;
+        pthread_create(&hilo_sticks, NULL, (void*)monitorear_sticks, (void*)(intptr_t)socket_km_control);
+        pthread_detach(hilo_sticks);
+    }
     /*---------------------LOGICA DEL CPU---------------------------*/
     log_info(logger, "CPU listo para recibir procesos del Kernel.");
-    
-
-
 
     while(1){
         op_code cop = obtener_op_code(socket_ks);
 
         if(cop == EXECUTE_PROC){
             int pid;
-            recv_dispatch(socket_ks, &pid); //Recibo el PID desde el scheduler
+            recv_executar_proceso_en_cpu(socket_ks, &pid); //Recibo el PID desde el scheduler
             log_info(logger, "PID recibido del Scheduler: %d", pid);
 
             //Pide y recibe el contexto del KMemory
@@ -132,11 +136,13 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
             iniciar_ciclo_instruccion(socket_ks, socket_km, logger, contexto_actual); //Termina si hubo una syscall o interrupcion
 
             destruir_contexto(contexto_actual);//Libero el contexto local, para esperar otro proceso
-        } else if (cop == INTERRUPCION) {
+        } else if (cop == INTERRUPCION) 
+        {
             uint32_t pid_stray;
             recv_desalojo_quantum(socket_ks, &pid_stray);
             log_warning(logger, "Se recibio una interrupcion huerfana por quantum para el PID %u, ignorando...", pid_stray);
-        } else if (cop == DESALOJO_PRIORIDAD) {
+        } else if (cop == DESALOJO_PRIORIDAD) 
+        {
             uint32_t pid_stray;
             recv_desalojo_prioridad(socket_ks, &pid_stray);
             log_warning(logger, "Se recibio un desalojo huerfano por prioridad para el PID %u, ignorando...", pid_stray);
@@ -149,4 +155,45 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
     int sockets_a_cerrar[] = {socket_km, socket_ks, socket_ms};
     terminar_programa(logger, sockets_a_cerrar, 3);
     return 0;
+}
+
+void* monitorear_sticks(void* arg) { //Funcion - hilo para gestionar la conexion de multiples memory sticks
+    int socket_km_control = (int)(intptr_t)arg; //Socket alternativo para evitar choques en los opcodes del ciclo normal y el manejo de sticks
+
+    while(1){
+        op_code cod_op = obtener_op_code(socket_km_control);
+
+        if(cod_op == NUEVO_MEMSTICK){
+            char *ip = NULL;
+            char *puerto = NULL;
+            uint32_t base, lim;
+            
+            if(recv_nuevo_memstick(socket_km_control, &ip, &puerto, &base, &lim)){
+                int socket_ms = crear_conexion(logger, "Nuevo Stick", ip, puerto);
+                
+                if(socket_ms != -1){
+                    send_mensajeConexion(socket_ms, id_cpu_global);
+
+                    t_info_stick *nuevo_stick = malloc(sizeof(t_info_stick));
+                    nuevo_stick->base_fisica = base;
+                    nuevo_stick->limite_fisico=lim;
+                    nuevo_stick->socket_fd = socket_ms;
+
+                    pthread_mutex_lock(&mutex_lista_sticks);
+                    list_add(lista_memory_sticks, nuevo_stick);
+                    pthread_mutex_unlock(&mutex_lista_sticks);
+
+                    log_info(logger, "MONITOR: Nuevo Memory Stick registrado exitosamente");
+                }
+
+                free(ip);
+                free(puerto);
+
+            } else if(cod_op == -1){
+                log_error(logger, "MONITOR: Se corto la conexion con el KM");
+                break;
+            }
+        }
+    }
+    return NULL;
 }
