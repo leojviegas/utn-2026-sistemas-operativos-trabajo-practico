@@ -114,8 +114,12 @@ bool mmu_leer(uint32_t pid, uint32_t dir_logica, uint32_t tam, void* destino, t_
         int fd = obtener_socket_stick(f);
         if (fd == -1) { ok = false; break; }
 
-        if (!send_lectura_ms(fd, f->offset_local, f->bytes)) { ok = false; break; }
-        if (!recv_dato_ms(fd, destino + offset_buffer, f->bytes)) { ok = false; break; }
+        if (!send_mem_stick_read(fd, f->offset_local, f->bytes)) { ok = false; break; }
+        void* contenido = NULL;
+        int bytes_recibidos = 0;
+        if (!recv_mem_stick_read_ok(fd, &contenido, &bytes_recibidos)) { ok = false; break; }
+        memcpy(destino + offset_buffer, contenido, bytes_recibidos);
+        free(contenido);
 
         offset_buffer += f->bytes;
     }
