@@ -27,4 +27,7 @@ typedef struct t_fragmento_stick {
 
 t_fragmento_stick* crear_fragmento_stick(int id_stick, char* ip, char* puerto, int offset_local, int bytes);
 
+// Funcion libre para usar como destructor en list_destroy_and_destroy_elements
+void destruir_fragmento_stick(void* fragmento);
+
 #endif

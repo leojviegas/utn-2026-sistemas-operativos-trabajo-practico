@@ -1716,6 +1716,4 @@ t_list* recv_fragmentos_direccion_fisica(int socket) {
 
     destruir_payload(payload);
     return lista;
-
-    return true;
 }

@@ -7,6 +7,10 @@ static void fragmento_stick_destruir_impl(t_fragmento_stick* self) {
     free(self);
 }
 
+void destruir_fragmento_stick(void* fragmento) {
+    fragmento_stick_destruir_impl((t_fragmento_stick*)fragmento);
+}
+
 t_fragmento_stick* crear_fragmento_stick(int id_stick, char* ip, char* puerto, int offset_local, int bytes) {
     t_fragmento_stick* f = malloc(sizeof(t_fragmento_stick));
     if (f == NULL) return NULL;
