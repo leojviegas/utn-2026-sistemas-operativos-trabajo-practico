@@ -89,8 +89,8 @@ static bool memory_stick_puede_atender_rango_impl(t_memory_stick* self, uint32_t
     return bytes_disponibles >= tam;
 }
 
-t_memory_stick* crear_memory_stick(int tamanio, int socket) {
-    t_memory_stick* nms = malloc(sizeof(t_memory_stick)); //nms = nuevo memory stick
+t_memory_stick* crear_memory_stick(int tamanio, int socket, char* ip, char* puerto) {
+    t_memory_stick* nms = malloc(sizeof(t_memory_stick));
     if(nms == NULL) return NULL;
 
     uint32_t base_global = obtener_memoria_real_total();
@@ -100,6 +100,8 @@ t_memory_stick* crear_memory_stick(int tamanio, int socket) {
     nms->socket = socket;
     nms->socket_push = -1;
     pthread_mutex_init(&nms->mutex_socket, NULL);
+    nms->ip = strdup(ip);
+    nms->puerto = strdup(puerto);
     nms->base_global = base_global;
     nms->limite_global = base_global + tamanio;
 

@@ -90,12 +90,16 @@ static bool procesarConexion(t_log *logger, char* server_name, int socket_client
             break;
 
         }
-        case HANDSHAKE_MEMORY_STICK_REQ:{            
+        case HANDSHAKE_MEMORY_STICK_REQ:{
             int tamanio;
-            recv_mensaje_handshake(socket_cliente,&tamanio);
-            log_info(logger, "## Memory Stick de %d bytes Conectada (Canal Peticiones)",tamanio);
-            
-            t_memory_stick* nuevo_memory_stick = crear_memory_stick(tamanio, socket_cliente);
+            char* ip_ms = NULL;
+            char* puerto_ms = NULL;
+            recv_handshake_memory_stick(socket_cliente, &tamanio, &ip_ms, &puerto_ms);
+            log_info(logger, "## Memory Stick de %d bytes Conectada (Canal Peticiones)", tamanio);
+
+            t_memory_stick* nuevo_memory_stick = crear_memory_stick(tamanio, socket_cliente, ip_ms, puerto_ms);
+            free(ip_ms);
+            free(puerto_ms);
             if(nuevo_memory_stick == NULL){
                 log_error(logger, "No se pudo crear metadata para Memory Stick");
                 break;
@@ -350,6 +354,43 @@ static bool procesarConexion(t_log *logger, char* server_name, int socket_client
             send_mensajeConexion(socket_cliente, confirmacion);
             free(dato_a_guardar);
             free(confirmacion);
+            break;
+        }
+        case RESOLVER_DIRECCION_FISICA: {
+            uint32_t dir_fisica;
+            int tamanio;
+            recv_resolver_direccion_fisica(socket_cliente, &dir_fisica, &tamanio);
+
+            log_info(logger, "## Resolucion de dir. fisica %u, tamanio %d", dir_fisica, tamanio);
+
+            t_list* fragmentos = list_create();
+            uint32_t dir_actual = dir_fisica;
+            int bytes_restantes = tamanio;
+
+            while (bytes_restantes > 0) {
+                t_memory_stick* stick = buscar_memory_stick_por_direccion(dir_actual);
+                if (stick == NULL) {
+                    log_error(logger, "## Resolucion fallida: no hay stick para dir. fisica %u", dir_actual);
+                    list_destroy_and_destroy_elements(fragmentos, (void(*)(void*))destruir_fragmento_stick);
+                    fragmentos = list_create();
+                    break;
+                }
+
+                int disponibles = stick->bytes_disponibles_desde(stick, dir_actual);
+                int bytes_en_este = bytes_restantes < disponibles ? bytes_restantes : disponibles;
+                int offset_local = stick->offset_local(stick, dir_actual);
+
+                t_fragmento_stick* f = crear_fragmento_stick(
+                    stick->id_stick, stick->ip, stick->puerto, offset_local, bytes_en_este
+                );
+                list_add(fragmentos, f);
+
+                dir_actual += bytes_en_este;
+                bytes_restantes -= bytes_en_este;
+            }
+
+            send_fragmentos_direccion_fisica(socket_cliente, fragmentos);
+            list_destroy_and_destroy_elements(fragmentos, (void(*)(void*))destruir_fragmento_stick);
             break;
         }
         case DESUSPENDER_PROCESO: {

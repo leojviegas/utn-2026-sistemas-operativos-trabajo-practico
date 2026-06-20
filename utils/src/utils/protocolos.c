@@ -1,5 +1,6 @@
 #include "./protocolos.h"
 #include "./contexto.h"
+#include "./fragmento_stick.h"
 
 
 //----------------------------------------------ARMADO Y SERIALIZADO DE PAQUETES----------------------
@@ -1622,6 +1623,99 @@ bool recv_mem_stick_err(int socket, t_mem_stick_error* error_code){
     *error_code = obtener_un_entero(payload, &offset);
 
     destruir_payload(payload);
+}
+
+/*---------- Handshake extendido Memory Stick -> KM ----------*/
+
+bool send_handshake_memory_stick(int socket, int tamanio, char* ip, char* puerto) {
+    t_paquete* paquete = crear_paquete(HANDSHAKE_MEMORY_STICK_REQ);
+    agregar_a_paquete(paquete, &tamanio, sizeof(int));
+    agregar_a_paquete(paquete, ip, strlen(ip) + 1);
+    agregar_a_paquete(paquete, puerto, strlen(puerto) + 1);
+    return enviar_paquete(paquete, socket);
+}
+
+bool recv_handshake_memory_stick(int socket, int* tamanio, char** ip, char** puerto) {
+    void* payload = obtener_payload(socket);
+    if (payload == NULL) return false;
+
+    int offset = 0;
+    *tamanio = obtener_un_entero(payload, &offset);
+    *ip      = obtener_un_string(payload, &offset);
+    *puerto  = obtener_un_string(payload, &offset);
+
+    destruir_payload(payload);
+    return true;
+}
+
+/*---------- CPU pide resolucion de direccion fisica a KM ----------*/
+
+bool send_resolver_direccion_fisica(int socket, uint32_t dir_fisica, int tamanio) {
+    t_paquete* paquete = crear_paquete(RESOLVER_DIRECCION_FISICA);
+    agregar_a_paquete(paquete, &dir_fisica, sizeof(uint32_t));
+    agregar_a_paquete(paquete, &tamanio, sizeof(int));
+    return enviar_paquete(paquete, socket);
+}
+
+bool recv_resolver_direccion_fisica(int socket, uint32_t* dir_fisica, int* tamanio) {
+    void* payload = obtener_payload(socket);
+    if (payload == NULL) return false;
+
+    int offset = 0;
+    *dir_fisica = obtener_un_uint32(payload, &offset);
+    *tamanio    = obtener_un_entero(payload, &offset);
+
+    destruir_payload(payload);
+    return true;
+}
+
+/*---------- KM responde con la lista de fragmentos ----------*/
+
+bool send_fragmentos_direccion_fisica(int socket, t_list* fragmentos) {
+    t_paquete* paquete = crear_paquete(FRAGMENTOS_DIRECCION_FISICA);
+
+    int cantidad = list_size(fragmentos);
+    agregar_a_paquete(paquete, &cantidad, sizeof(int));
+
+    for (int i = 0; i < cantidad; i++) {
+        t_fragmento_stick* f = list_get(fragmentos, i);
+        agregar_a_paquete(paquete, &f->id_stick,     sizeof(int));
+        agregar_a_paquete(paquete, f->ip,             strlen(f->ip) + 1);
+        agregar_a_paquete(paquete, f->puerto,         strlen(f->puerto) + 1);
+        agregar_a_paquete(paquete, &f->offset_local,  sizeof(int));
+        agregar_a_paquete(paquete, &f->bytes,         sizeof(int));
+    }
+
+    return enviar_paquete(paquete, socket);
+}
+
+t_list* recv_fragmentos_direccion_fisica(int socket) {
+    op_code cod = obtener_op_code(socket);
+    if (cod != FRAGMENTOS_DIRECCION_FISICA) return NULL;
+
+    void* payload = obtener_payload(socket);
+    if (payload == NULL) return NULL;
+
+    int offset = 0;
+    int cantidad = obtener_un_entero(payload, &offset);
+
+    t_list* lista = list_create();
+
+    for (int i = 0; i < cantidad; i++) {
+        int   id_stick     = obtener_un_entero(payload, &offset);
+        char* ip           = obtener_un_string(payload, &offset);
+        char* puerto       = obtener_un_string(payload, &offset);
+        int   offset_local = obtener_un_entero(payload, &offset);
+        int   bytes        = obtener_un_entero(payload, &offset);
+
+        t_fragmento_stick* f = crear_fragmento_stick(id_stick, ip, puerto, offset_local, bytes);
+        free(ip);
+        free(puerto);
+        list_add(lista, f);
+    }
+
+    destruir_payload(payload);
+    return lista;
 
     return true;
 }

@@ -4,8 +4,11 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <sys/socket.h>
+#include <commons/collections/list.h>
 #include "contexto.h"
+#include "fragmento_stick.h"
 
 
 typedef enum {
@@ -100,7 +103,11 @@ typedef enum{
     MEM_STICK_READ_OK,
     MEM_STICK_WRITE,
     MEM_STICK_WRITE_OK,
-    MEM_STICK_ERR
+    MEM_STICK_ERR,
+
+    //Resolucion de direccion fisica: CPU pide a KM que fragmente
+    RESOLVER_DIRECCION_FISICA,
+    FRAGMENTOS_DIRECCION_FISICA
 
 }op_code;
 
@@ -334,4 +341,17 @@ bool send_escritura_ms(int socket, uint32_t offset, uint32_t tam, void* datos);
 bool recv_ok_ms(int socket);
 
 bool recv_nuevo_memstick(int socket, char** ip, char** puerto, uint32_t* base, uint32_t* limite);
+
+// Handshake extendido de Memory Stick hacia KM (incluye IP y puerto para que CPU pueda conectarse)
+bool send_handshake_memory_stick(int socket, int tamanio, char* ip, char* puerto);
+bool recv_handshake_memory_stick(int socket, int* tamanio, char** ip, char** puerto);
+
+// CPU pide a KM que resuelva una direccion fisica en fragmentos por stick
+bool send_resolver_direccion_fisica(int socket, uint32_t dir_fisica, int tamanio);
+bool recv_resolver_direccion_fisica(int socket, uint32_t* dir_fisica, int* tamanio);
+
+// KM responde con la lista de fragmentos (t_list* de t_fragmento_stick*)
+bool send_fragmentos_direccion_fisica(int socket, t_list* fragmentos);
+t_list* recv_fragmentos_direccion_fisica(int socket);
+
 #endif

@@ -23,9 +23,12 @@
 typedef struct t_memory_stick{
     int id_stick;
     int tamanio;
-    int socket;
-    int socket_push;
+    int socket;           // socket KM → MS canal peticiones (KM lee/escribe datos)
+    int socket_push;      // socket KM → MS canal notificaciones
     pthread_mutex_t mutex_socket;
+
+    char* ip;             // IP donde las CPUs se conectan al MS directamente
+    char* puerto;         // Puerto donde las CPUs se conectan al MS directamente
 
     uint32_t base_global;
     uint32_t limite_global;
@@ -61,7 +64,7 @@ void inicializar_lista_bloques_de_memoria();
 // =========================================================
 // FUNCIONES DE MEMORY STICKS
 // =========================================================
-t_memory_stick* crear_memory_stick(int tamanio, int socket);
+t_memory_stick* crear_memory_stick(int tamanio, int socket, char* ip, char* puerto);
 int obtener_nuevo_id_memory_stick();
 void agregar_memory_stick_a_lista(t_memory_stick* nuevo_memory_stick);
 void eliminar_memory_stick_de_lista(int id_stick);

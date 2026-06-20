@@ -14,6 +14,4 @@
 extern t_list* lista_memory_sticks;
 extern pthread_mutex_t mutex_lista_sticks;
 
-void* monitorear_sticks(void* arg);
-
 #endif

@@ -50,7 +50,7 @@ int main(int argc, char* argv[]) { // Debe iniciarse con ./bin/memory_stick [Arc
     socket_km = crear_conexion(logger, "Kernel Memory (REQ)", obtener_ip_kernel_memory(), obtener_puerto_kernel_memory());
     if(socket_km != -1){
         log_info(logger, "## Conectado a Kernel Memory (canal peticiones)");
-        send_mensaje_handshake(socket_km, HANDSHAKE_MEMORY_STICK_REQ, tam_memoria);
+        send_handshake_memory_stick(socket_km, tam_memoria, obtener_ip_memory_stick(), obtener_puerto_memory_stick());
 
         // Recibir ID asignado por el KM
         int id_stick = -1;

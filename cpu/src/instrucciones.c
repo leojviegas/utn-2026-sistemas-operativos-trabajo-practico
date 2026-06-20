@@ -58,7 +58,7 @@ bool procesar_instruccion(t_log* logger, char* operacion, char** instruccion_sep
             int bytes_a_leer = obtener_tam_registro(registro_datos);
 
             uint32_t valor_recibido = 0;
-            if(mmu_leer(contexto->pid, dir_logica, bytes_a_leer, &valor_recibido, contexto, logger)){
+            if(mmu_leer(contexto->pid, dir_logica, bytes_a_leer, &valor_recibido, contexto, logger, socket_km)){
                 escribir_registro(contexto, registro_datos, valor_recibido);
                 log_info(logger, "EXECUTE: MOV_IN | Valor: %u -> Reg: %s", valor_recibido, registro_datos);
             } else {
@@ -74,13 +74,13 @@ bool procesar_instruccion(t_log* logger, char* operacion, char** instruccion_sep
 
             uint32_t valor_a_enviar = leer_registro(contexto, registro_datos);
 
-            if(mmu_escribir(contexto->pid, dir_logica, bytes_a_escribir, &valor_a_enviar, contexto, logger)){
+            if(mmu_escribir(contexto->pid, dir_logica, bytes_a_escribir, &valor_a_enviar, contexto, logger, socket_km)){
                 log_info(logger, "EXECUTE: MOV OUT | Dir. Logica: %u -> Valor: %u", dir_logica, valor_a_enviar);
             } else {
                 return manejar_seg_fault(logger, contexto, socket_ks);
             }
         }
-       
+
         else if (strcmp(operacion, "COPY_MEM") == 0) {
             // COPY_MEM (Registro Tamaño) - Copia un bloque de datos desde SI hacia DI, frenando al alcanzar el valor de Registro Tamaño
             char* reg_tamanio = instruccion_separada[1];
@@ -91,8 +91,8 @@ bool procesar_instruccion(t_log* logger, char* operacion, char** instruccion_sep
 
             void* buffer_temporal = malloc(tamanio);
 
-            if(mmu_leer(contexto->pid, dir_logica_origen, tamanio, buffer_temporal, contexto, logger)){
-                if(mmu_escribir(contexto->pid, dir_logica_destino, tamanio, buffer_temporal, contexto, logger)){
+            if(mmu_leer(contexto->pid, dir_logica_origen, tamanio, buffer_temporal, contexto, logger, socket_km)){
+                if(mmu_escribir(contexto->pid, dir_logica_destino, tamanio, buffer_temporal, contexto, logger, socket_km)){
                 log_info(logger, "EXECUTE: COPY_MEM | Copiados %u bytes", tamanio);
                 } else {
                     free(buffer_temporal);

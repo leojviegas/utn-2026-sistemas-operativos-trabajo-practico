@@ -94,16 +94,9 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
         return EXIT_FAILURE;
     }
 
-    /*---------------------CONEXION A KERNEL MEMORY (CONTROL) Y HILO---------------------------*/
-    int socket_km_control = crear_conexion(logger, "Kernel Memory Control", obtener_ip_kernel_memory(), obtener_puerto_kernel_memory());
-    if(socket_km_control != -1){
-        lista_memory_sticks = list_create();
-        pthread_mutex_init(&mutex_lista_sticks, NULL);
-
-        pthread_t hilo_sticks;
-        pthread_create(&hilo_sticks, NULL, (void*)monitorear_sticks, (void*)(intptr_t)socket_km_control);
-        pthread_detach(hilo_sticks);
-    }
+    // Cache de conexiones CPU → Memory Sticks (se llena bajo demanda al ejecutar MOV_IN/OUT/COPY_MEM)
+    lista_memory_sticks = list_create();
+    pthread_mutex_init(&mutex_lista_sticks, NULL);
     /*---------------------LOGICA DEL CPU---------------------------*/
     log_info(logger, "CPU listo para recibir procesos del Kernel.");
 
@@ -132,8 +125,8 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
             }
             log_info(logger, "Contexto recibido para PID: %d", pid);
 
-            //Iniciamos el ciclo de instruccion
-            iniciar_ciclo_instruccion(socket_ks, socket_km, logger, contexto_actual); //Termina si hubo una syscall o interrupcion
+            //Iniciamos el ciclo de instruccion (socket_km se pasa para que mmu_leer/mmu_escribir puedan llamar a RESOLVER_DIRECCION_FISICA)
+            iniciar_ciclo_instruccion(socket_ks, socket_km, logger, contexto_actual);
 
             destruir_contexto(contexto_actual);//Libero el contexto local, para esperar otro proceso
         } else if (cop == INTERRUPCION) 
@@ -157,43 +150,3 @@ int main(int argc, char* argv[]) { //Al ejecutarse recibe la direccion del confi
     return 0;
 }
 
-void* monitorear_sticks(void* arg) { //Funcion - hilo para gestionar la conexion de multiples memory sticks
-    int socket_km_control = (int)(intptr_t)arg; //Socket alternativo para evitar choques en los opcodes del ciclo normal y el manejo de sticks
-
-    while(1){
-        op_code cod_op = obtener_op_code(socket_km_control);
-
-        if(cod_op == NUEVO_MEMSTICK){
-            char *ip = NULL;
-            char *puerto = NULL;
-            uint32_t base, lim;
-            
-            if(recv_nuevo_memstick(socket_km_control, &ip, &puerto, &base, &lim)){
-                int socket_ms = crear_conexion(logger, "Nuevo Stick", ip, puerto);
-                
-                if(socket_ms != -1){
-                    send_mensajeConexion(socket_ms, id_cpu_global);
-
-                    t_info_stick *nuevo_stick = malloc(sizeof(t_info_stick));
-                    nuevo_stick->base_fisica = base;
-                    nuevo_stick->limite_fisico=lim;
-                    nuevo_stick->socket_fd = socket_ms;
-
-                    pthread_mutex_lock(&mutex_lista_sticks);
-                    list_add(lista_memory_sticks, nuevo_stick);
-                    pthread_mutex_unlock(&mutex_lista_sticks);
-
-                    log_info(logger, "MONITOR: Nuevo Memory Stick registrado exitosamente");
-                }
-
-                free(ip);
-                free(puerto);
-
-            } else if(cod_op == -1){
-                log_error(logger, "MONITOR: Se corto la conexion con el KM");
-                break;
-            }
-        }
-    }
-    return NULL;
-}
