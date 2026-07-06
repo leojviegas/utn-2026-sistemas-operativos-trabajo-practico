@@ -247,18 +247,20 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
 
                         log_info(logger,"## (%d) - Solicitó syscall: SLEEP", pid_cpu); 
 
-                        cambiar_estado(pcb,BLOCK, false);
-
+                        pthread_mutex_lock(&mutex_colas);
+                        sin_mutex_cambiar_estado(pcb, BLOCK, false);
+                        pcb->block_id = ++contador_block_id;
+                        uint64_t my_block_id_sleep = pcb->block_id;
+                        pthread_mutex_unlock(&mutex_colas);
 
                         //Controlo el tiempo que el proceso se encuentra bloqueado, dado por archivo
                         //Si lo supero se suspende el proceso
                         pthread_t tid_proceso;
-                        pcb->block_id = ++contador_block_id;
                         t_args_block* args_block = malloc(sizeof(t_args_block));
                         args_block->pid = pcb->pid;
-                        args_block->block_id = pcb->block_id;
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
-                        pthread_detach(tid_proceso);            
+                        args_block->block_id = my_block_id_sleep;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block);
+                        pthread_detach(tid_proceso);
 
 
                         pthread_mutex_lock(&mutex_io_sleep);
@@ -289,18 +291,20 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                         pcb->direccion_fisica = direccion_fisica;
                         pcb->tamanio_io = tamanio_a_leer;
 
-                        cambiar_estado(pcb,BLOCK, false);
+                        pthread_mutex_lock(&mutex_colas);
+                        sin_mutex_cambiar_estado(pcb, BLOCK, false);
+                        pcb->block_id = ++contador_block_id;
+                        uint64_t my_block_id_stdin = pcb->block_id;
+                        pthread_mutex_unlock(&mutex_colas);
 
                         pthread_t tid_proceso;
-                    
-                        pcb->block_id = ++contador_block_id;
                         t_args_block* args_block = malloc(sizeof(t_args_block));
                         args_block->pid = pcb->pid;
-                        args_block->block_id = pcb->block_id;
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
-                        pthread_detach(tid_proceso);   
+                        args_block->block_id = my_block_id_stdin;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block);
+                        pthread_detach(tid_proceso);
 
-                    
+
                         pthread_mutex_lock(&mutex_io_stdin);
 
                         send_stdin(socket_io_stdin,pcb->pid,tamanio_a_leer);
@@ -329,15 +333,18 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
 
                         pcb->direccion_fisica = direccion_fisica;
 
-                        cambiar_estado(pcb,BLOCK, false);
+                        pthread_mutex_lock(&mutex_colas);
+                        sin_mutex_cambiar_estado(pcb, BLOCK, false);
+                        pcb->block_id = ++contador_block_id;
+                        uint64_t my_block_id_stdout = pcb->block_id;
+                        pthread_mutex_unlock(&mutex_colas);
 
                         pthread_t tid_proceso;
-                        pcb->block_id = ++contador_block_id;
                         t_args_block* args_block = malloc(sizeof(t_args_block));
                         args_block->pid = pcb->pid;
-                        args_block->block_id = pcb->block_id;
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
-                        pthread_detach(tid_proceso);   
+                        args_block->block_id = my_block_id_stdout;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block);
+                        pthread_detach(tid_proceso);
 
                         args_io_stdout *args_stdout = malloc(sizeof(args_io_stdout));
                         args_stdout->pid = pcb->pid;
@@ -515,16 +522,18 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                                 }
                                 pthread_mutex_unlock(&mutex_colas);
 
-                                cambiar_estado(pcb, BLOCK, false);
-
+                                pthread_mutex_lock(&mutex_colas);
+                                sin_mutex_cambiar_estado(pcb, BLOCK, false);
+                                pcb->block_id = ++contador_block_id;
+                                uint64_t my_block_id_mutex = pcb->block_id;
+                                pthread_mutex_unlock(&mutex_colas);
 
                                 pthread_t tid_proceso;
-                                pcb->block_id = ++contador_block_id;
                                 t_args_block* args_block = malloc(sizeof(t_args_block));
                                 args_block->pid = pcb->pid;
-                                args_block->block_id = pcb->block_id;
-                                pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
-                                pthread_detach(tid_proceso);   
+                                args_block->block_id = my_block_id_mutex;
+                                pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block);
+                                pthread_detach(tid_proceso);
                             }
 
 
