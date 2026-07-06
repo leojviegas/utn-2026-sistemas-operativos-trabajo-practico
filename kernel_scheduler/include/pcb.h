@@ -18,6 +18,7 @@ typedef enum {
 
 typedef struct t_pcb {
     int pid;
+    uint64_t block_id; //guardamos el block_id para block_suspend, asegurandonos que el hilo que lo va a suspender sepa que le corresponde a el mismo block que lo disparo
     estado_proceso estado;
     int prioridad; //prioridad inicial
     int temp_prioridad; // prioridad efectiva; puede cambiar temporalmente por herencia

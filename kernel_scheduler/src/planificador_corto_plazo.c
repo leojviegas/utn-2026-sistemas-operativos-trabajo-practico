@@ -1,6 +1,7 @@
 #include "../include/planificador_corto_plazo.h"
 
 static uint64_t contador_dispatch_id = 0; //Usado para asignar valor de dispatches a nuestros procesos
+static uint64_t contador_block_id = 0; //Usado para asignar id de blocks en nuestros procesos
 
 void *planificador_corto_plazo(void *args){
 
@@ -252,7 +253,11 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                         //Controlo el tiempo que el proceso se encuentra bloqueado, dado por archivo
                         //Si lo supero se suspende el proceso
                         pthread_t tid_proceso;
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, (void*)(intptr_t)pcb->pid); 
+                        pcb->block_id = ++contador_block_id;
+                        t_args_block* args_block = malloc(sizeof(t_args_block));
+                        args_block->pid = pcb->pid;
+                        args_block->block_id = pcb->block_id;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
                         pthread_detach(tid_proceso);            
 
 
@@ -288,7 +293,11 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
 
                         pthread_t tid_proceso;
                     
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, (void*)(intptr_t)pcb->pid); 
+                        pcb->block_id = ++contador_block_id;
+                        t_args_block* args_block = malloc(sizeof(t_args_block));
+                        args_block->pid = pcb->pid;
+                        args_block->block_id = pcb->block_id;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
                         pthread_detach(tid_proceso);   
 
                     
@@ -323,8 +332,11 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                         cambiar_estado(pcb,BLOCK, false);
 
                         pthread_t tid_proceso;
-                    
-                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, (void*)(intptr_t)pcb->pid); 
+                        pcb->block_id = ++contador_block_id;
+                        t_args_block* args_block = malloc(sizeof(t_args_block));
+                        args_block->pid = pcb->pid;
+                        args_block->block_id = pcb->block_id;
+                        pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
                         pthread_detach(tid_proceso);   
 
                         args_io_stdout *args_stdout = malloc(sizeof(args_io_stdout));
@@ -507,8 +519,11 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
 
 
                                 pthread_t tid_proceso;
-                    
-                                pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, (void*)(intptr_t)pcb->pid); 
+                                pcb->block_id = ++contador_block_id;
+                                t_args_block* args_block = malloc(sizeof(t_args_block));
+                                args_block->pid = pcb->pid;
+                                args_block->block_id = pcb->block_id;
+                                pthread_create(&tid_proceso, NULL, contador_de_tiempo_en_block, args_block); 
                                 pthread_detach(tid_proceso);   
                             }
 
