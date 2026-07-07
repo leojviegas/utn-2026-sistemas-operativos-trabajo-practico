@@ -121,29 +121,29 @@ static bool procesarConexion(t_log *logger, char* server_name, int socket_client
             case FIN_IO:{
                 int pid;
 
-
                 recv_fin_io(socket_cliente, &pid);
                 log_info(logger, "## (%d) finalizó IO y pasa a READY / SUSP. READY", pid);
 
                 pthread_mutex_lock(&mutex_colas);
-                t_pcb *pcb = find_by_pid(cola_block,pid); //Busco el pid, relacionado con el proceso que termino de hacer la I/O
-                pthread_mutex_unlock(&mutex_colas);
-
-                if(pcb !=NULL){
-                    cambiar_estado(pcb,READY, true);
+                t_pcb *pcb = find_by_pid(cola_block, pid);
+                if(pcb != NULL){
+                    sin_mutex_cambiar_estado(pcb, READY, true);
+                    pthread_mutex_unlock(&mutex_colas);
                     sem_post(&sem_procesos_ready);
-                }else{
-                    pcb = find_by_pid(cola_susp_block,pid);
+                } else {
+                    pcb = find_by_pid(cola_susp_block, pid);
                     if(pcb != NULL){
-                        cambiar_estado(pcb, SUSP_READY, false);
-                        pcb->tiempo_en_suspension = time(NULL); //devuelve el timestamp actual del sistema
+                        sin_mutex_cambiar_estado(pcb, SUSP_READY, false);
+                        pcb->tiempo_en_suspension = time(NULL);
+                        pthread_mutex_unlock(&mutex_colas);
                         sem_post(&sem_revisar_desuspension);
-                        //sem_post(&sem_procesos_susp_ready);
+                    } else {
+                        pthread_mutex_unlock(&mutex_colas);
                     }
                 }
 
                 break;
-            
+
             }
             default:
                 break;
