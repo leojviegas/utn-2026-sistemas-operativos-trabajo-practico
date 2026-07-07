@@ -1,0 +1,151 @@
+#!/bin/bash
+
+echo "Generando configuraciones para todas las pruebas..."
+
+# ---------------------------------------------------------
+# PRUEBA BASE (Planificación Corto Plazo Inicial)
+# ---------------------------------------------------------
+cat <<EOF > kernel_scheduler/kernel_scheduler_BASE.config
+LOG_LEVEL=INFO
+PLANIFICATION_ALGORITHM=CMN
+QUEUES_ALGORITHMS=[FIFO,RR,FIFO,RR]
+RR_QUANTUM=600
+QUEUE_PREEMPTION=TRUE
+SUSPENSION_TIMEOUT=60000
+IP_KERNEL_SCHEDULER=127.0.0.1
+PUERTO_KERNEL_SCHEDULER=10001
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+EOF
+
+cat <<EOF > kernel_memory/kernel_memory_BASE.config
+LOG_LEVEL=INFO
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+SEGMENT_MAX_SIZE=128
+ALLOCATION_STRATEGY=BEST
+INSTRUCTION_DELAY=250
+COMPACTION_DELAY=30000
+SCRIPTS_BASEPATH=../archivos_pseudocodigo
+EOF
+
+# ---------------------------------------------------------
+# PRUEBA PLANIFICACION CORTO PLAZO (PCP)
+# ---------------------------------------------------------
+cat <<EOF > kernel_scheduler/kernel_scheduler_PCP.config
+LOG_LEVEL=INFO
+PLANIFICATION_ALGORITHM=CMN
+QUEUES_ALGORITHMS=[FIFO,RR,RR,RR]
+RR_QUANTUM=1500
+QUEUE_PREEMPTION=TRUE
+SUSPENSION_TIMEOUT=35000
+IP_KERNEL_SCHEDULER=127.0.0.1
+PUERTO_KERNEL_SCHEDULER=10001
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+EOF
+
+cat <<EOF > kernel_memory/kernel_memory_PCP.config
+LOG_LEVEL=INFO
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+SEGMENT_MAX_SIZE=256
+ALLOCATION_STRATEGY=BEST
+INSTRUCTION_DELAY=500
+COMPACTION_DELAY=30000
+SCRIPTS_BASEPATH=../archivos_pseudocodigo
+EOF
+
+# ---------------------------------------------------------
+# PRUEBA MEMORIA (MEM)
+# ---------------------------------------------------------
+cat <<EOF > kernel_scheduler/kernel_scheduler_MEM.config
+LOG_LEVEL=INFO
+PLANIFICATION_ALGORITHM=RR
+RR_QUANTUM=1500
+QUEUE_PREEMPTION=TRUE
+SUSPENSION_TIMEOUT=35000
+IP_KERNEL_SCHEDULER=127.0.0.1
+PUERTO_KERNEL_SCHEDULER=10001
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+EOF
+
+cat <<EOF > kernel_memory/kernel_memory_MEM.config
+LOG_LEVEL=INFO
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+SEGMENT_MAX_SIZE=128
+ALLOCATION_STRATEGY=BEST
+INSTRUCTION_DELAY=500
+COMPACTION_DELAY=30000
+SCRIPTS_BASEPATH=../archivos_pseudocodigo
+EOF
+
+# ---------------------------------------------------------
+# PRUEBA PLANIFICACION MEDIANO PLAZO (PMP)
+# ---------------------------------------------------------
+cat <<EOF > kernel_scheduler/kernel_scheduler_PMP.config
+LOG_LEVEL=INFO
+PLANIFICATION_ALGORITHM=CMN
+QUEUES_ALGORITHMS=[FIFO,FIFO,FIFO,FIFO]
+RR_QUANTUM=1500
+QUEUE_PREEMPTION=TRUE
+SUSPENSION_TIMEOUT=10000
+IP_KERNEL_SCHEDULER=127.0.0.1
+PUERTO_KERNEL_SCHEDULER=10001
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+EOF
+
+cat <<EOF > kernel_memory/kernel_memory_PMP.config
+LOG_LEVEL=INFO
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+SEGMENT_MAX_SIZE=128
+ALLOCATION_STRATEGY=BEST
+INSTRUCTION_DELAY=500
+COMPACTION_DELAY=30000
+SCRIPTS_BASEPATH=../archivos_pseudocodigo
+EOF
+
+# ---------------------------------------------------------
+# PRUEBA HERENCIA PRIORIDADES (PHP)
+# ---------------------------------------------------------
+cat <<EOF > kernel_scheduler/kernel_scheduler_PHP.config
+LOG_LEVEL=INFO
+PLANIFICATION_ALGORITHM=CMN
+QUEUES_ALGORITHMS=[FIFO,FIFO,FIFO,FIFO,FIFO,FIFO]
+RR_QUANTUM=1500
+QUEUE_PREEMPTION=TRUE
+SUSPENSION_TIMEOUT=1000000
+IP_KERNEL_SCHEDULER=127.0.0.1
+PUERTO_KERNEL_SCHEDULER=10001
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+EOF
+
+cat <<EOF > kernel_memory/kernel_memory_PHP.config
+LOG_LEVEL=INFO
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+SEGMENT_MAX_SIZE=128
+ALLOCATION_STRATEGY=BEST
+INSTRUCTION_DELAY=500
+COMPACTION_DELAY=30000
+SCRIPTS_BASEPATH=../archivos_pseudocodigo
+EOF
+
+# ---------------------------------------------------------
+# CONFIG PARA MEMORY STICK (Aplica para todas las pruebas)
+# ---------------------------------------------------------
+cat <<EOF > memory_stick/memory_stick_PRUEBAS.config
+IP_MEMORY_STICK=127.0.0.3
+PUERTO_MEMORY_STICK=10003
+IP_KERNEL_MEMORY=127.0.0.1
+PUERTO_KERNEL_MEMORY=10002
+LOG_LEVEL=INFO
+MEMORY_DELAY=1500
+EOF
+
+echo "✅ Configs generadas exitosamente!"
