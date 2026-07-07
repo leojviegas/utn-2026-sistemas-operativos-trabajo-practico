@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <time.h>
 #include <commons/log.h>
 
 typedef enum {
@@ -18,7 +19,8 @@ typedef enum {
 
 typedef struct t_pcb {
     int pid;
-    uint64_t block_id; //guardamos el block_id para block_suspend, asegurandonos que el hilo que lo va a suspender sepa que le corresponde a el mismo block que lo disparo
+    uint64_t block_id;           // ID del bloqueo actual, para que el timer sepa si sigue vigente
+    struct timespec inicio_bloqueo; // timestamp de cuando entro al BLOCK actual, validacion secundaria
     estado_proceso estado;
     int prioridad; //prioridad inicial
     int temp_prioridad; // prioridad efectiva; puede cambiar temporalmente por herencia

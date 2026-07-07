@@ -129,6 +129,10 @@ void sin_mutex_cambiar_estado(t_pcb* pcb, estado_proceso nuevo_estado, bool veri
     pcb->estado = nuevo_estado;
     list_add(lista_de_estado(nuevo_estado), pcb);
 
+    if (nuevo_estado == BLOCK) {
+        clock_gettime(CLOCK_MONOTONIC, &pcb->inicio_bloqueo);
+    }
+
     if (obtener_algoritmo_planificacion() == ALGORITMO_CMN && colas_cmn != NULL){
         if (estado_anterior == READY && pcb->temp_prioridad < num_colas_cmn) list_remove_element(colas_cmn[pcb->temp_prioridad], pcb);
         if (nuevo_estado == READY && pcb->temp_prioridad < num_colas_cmn){

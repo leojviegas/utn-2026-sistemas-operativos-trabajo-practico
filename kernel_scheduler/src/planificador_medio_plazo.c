@@ -91,13 +91,23 @@ void *contador_de_tiempo_en_block(void* args){
     pthread_mutex_lock(&mutex_colas); 
     t_pcb *pcb = find_by_pid(cola_block,pid);   
     if(pcb != NULL){
-        if(pcb->block_id == block_id){ //Evaluamos si el block id que disparo este thread es el mismo que el que tiene el proceso ahora mismo
-            sin_mutex_cambiar_estado(pcb,SUSP_BLOCK, false); 
+        // Doble validacion:
+        // 1. block_id: el timer sabe si este bloqueo fue el que lo lanzo
+        // 2. elapsed_ms: confirmacion por tiempo — si el proceso reentro a BLOCK recientemente, el timer es viejo
+        struct timespec ahora;
+        clock_gettime(CLOCK_MONOTONIC, &ahora);
+        const long MS_POR_SEGUNDO   = 1000L;
+        const long NS_POR_MS        = 1000000L;
+        long elapsed_ms = (ahora.tv_sec  - pcb->inicio_bloqueo.tv_sec)  * MS_POR_SEGUNDO
+                        + (ahora.tv_nsec - pcb->inicio_bloqueo.tv_nsec) / NS_POR_MS;
+
+        if(pcb->block_id == block_id && elapsed_ms >= obtener_suspension_timeout()){
+            sin_mutex_cambiar_estado(pcb,SUSP_BLOCK, false);
             pcb->ya_esta_inicializado = false;
             pthread_mutex_lock(&mutex_km_req);
             send_suspender_proceso(socket_km_req,pcb->pid);
             pthread_mutex_unlock(&mutex_km_req);
-        }//podriamos logguear cuando esto no se da, pero es completamente opcional y requiere inyectar dependencias, no lo voy a hacer
+        }
     }
     pthread_mutex_unlock(&mutex_colas);  
 
