@@ -31,6 +31,9 @@ t_pcb* pcb_crear(int pid, char* path, int prioridad) {
     pcb->direccion_fisica = 0;
     pcb->ya_esta_inicializado = false;
     pcb->tamanio_io = 0;
+    pcb->block_id = 0;
+    pcb->inicio_bloqueo.tv_sec = 0;
+    pcb->inicio_bloqueo.tv_nsec = 0;
 
     //Asignacion de metodos
     pcb->set_temp_prioridad = pcb_set_temp_prioridad_impl;
