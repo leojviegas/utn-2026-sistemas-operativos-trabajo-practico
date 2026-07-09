@@ -107,6 +107,9 @@ void *contador_de_tiempo_en_block(void* args){
             pthread_mutex_lock(&mutex_km_req);
             send_suspender_proceso(socket_km_req,pcb->pid);
             pthread_mutex_unlock(&mutex_km_req);
+        } else {
+            log_warning(logger, "## [PMP] Timer de suspension descartado para PID: %d (block_id esperado: %lu, actual: %lu, elapsed: %ldms)",
+                        pid, block_id, pcb->block_id, elapsed_ms);
         }
     }
     pthread_mutex_unlock(&mutex_colas);  
