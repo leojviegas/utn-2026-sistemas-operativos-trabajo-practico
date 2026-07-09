@@ -483,6 +483,7 @@ int resolver_syscall(op_code codp, t_pcb *pcb, int socket_cpu, t_log *logger){
                                 //cambiar_estado(pcb,READY, false);
                                 //sem_post(&sem_procesos_ready);
                                 send_executar_proceso_en_cpu(socket_cpu,pcb->pid);
+                                free(nombre_mutex);
                                 return 1;
 
                             }else{ //el mutex ya tiene dueño, tiene que esperar

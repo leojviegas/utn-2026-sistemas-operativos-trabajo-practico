@@ -53,7 +53,7 @@ static bool procesarConexion(t_log *logger, char* server_name, int socket_client
 
                 sem_post(&sem_cpus_libres);
 
-                pthread_exit(NULL);
+                return true;
             }
             //Aca podemos agregar nuevas conexiones por ejemplo, la de IO, siempre y cuando lo definamos en protocolos.h del utils
      

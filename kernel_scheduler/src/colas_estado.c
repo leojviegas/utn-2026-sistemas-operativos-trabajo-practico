@@ -201,17 +201,22 @@ void cambiar_estado_al_principio(t_pcb* pcb, estado_proceso nuevo_estado, bool v
 
 
 void colas_destruir() {
-    list_destroy(cola_new);
-    list_destroy(cola_ready);
-    list_destroy(cola_exec);
-    list_destroy(cola_exit);
-    list_destroy(cola_block);
-    list_destroy(cola_susp_block);
-    list_destroy(cola_susp_ready);
+    list_destroy_and_destroy_elements(cola_new, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_ready, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_exec, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_exit, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_block, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_susp_block, (void*)pcb_destruir);
+    list_destroy_and_destroy_elements(cola_susp_ready, (void*)pcb_destruir);
 
     list_destroy(colas_de_estado);
 
+    if (colas_cmn != NULL) {
+        colas_cmn_destruir();
+    }
+
     pthread_mutex_destroy(&mutex_colas);
+    pthread_mutex_destroy(&pids);
 }
 
 

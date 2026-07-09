@@ -95,3 +95,17 @@ char* obtener_algoritmo_cola(int prioridad) {
     
     return config.queues_algorithms[prioridad];
 }
+
+void destruir_config() {
+    free(config.ip_kernel_memory);
+    free(config.puerto_kernel_memory);
+    free(config.puerto_kernel_scheduler);
+    free(config.ip_kernel_scheduler);
+    free(config.log_level);
+    if (config.queues_algorithms != NULL) {
+        for (int i = 0; i < config.num_queues; i++) {
+            free(config.queues_algorithms[i]);
+        }
+        free(config.queues_algorithms);
+    }
+}

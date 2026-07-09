@@ -172,100 +172,45 @@ int main(int argc, char* argv[]) {
     pthread_join(tid_planificador_medio_plazo, NULL);
     pthread_join(tid_planificador_corto_plazo, NULL);
     
+   /*
+    // Cerramos sockets de I/O y desalojamos/cerramos sockets de CPU
+    pthread_mutex_lock(&mutex_cpus);
+    while(!list_is_empty(cpus_usadas)){
+        t_cpu_usadas* info = list_remove(cpus_usadas, 0);
+        send_desalojo_cpu(info->socket, info->pid); 
+        close(info->socket);
+        free(info);
+    }
+    pthread_mutex_unlock(&mutex_cpus);
 
-        /*--------------------MOCKEO DE PRUEBAS A MANOPLA :)----------------------------------------- */
-    
-    //Mock para desalojo
-    //pthread_t tid_mock;
-    //pthread_create(&tid_mock, NULL, mock_liberador_cpu, NULL);
-    
-    
-    //t_pcb* pcb1 = pcb_crear(1, argv[2], 2);
-    //t_pcb* pcb2 = pcb_crear(2, argv[2], 3);
-    //t_pcb* pcb6 = pcb_crear(5, argv[2], 6);
-    //t_pcb* pcb7 = pcb_crear(110, argv[2], 6);
+    pthread_mutex_lock(&mutex_cpus);
+    while(!list_is_empty(cpus_libres)){
+        int socket_cpu = (intptr_t) list_remove(cpus_libres, 0);
+        close(socket_cpu);
+    }
+    pthread_mutex_unlock(&mutex_cpus);
 
-    //Mock para desalojo
-    //t_cpu_usadas* fake_cpu = malloc(sizeof(t_cpu_usadas));
-    //fake_cpu->socket = 99;
-    //fake_cpu->pid = 0;
-    //list_add(cpus_usadas, fake_cpu);
+    if (socket_io_sleep != -1) close(socket_io_sleep);
+    if (socket_io_stdin != -1) close(socket_io_stdin);
+    if (socket_io_stdout != -1) close(socket_io_stdout);
 
+    // Destruimos las colas y todos los PCBs
+    colas_destruir();
 
-    /*
-    // --- MEGA MOCK DE PRUEBA DE PRIORIDADES ---
+    // Destruimos listas de CPU
+    list_destroy(cpus_libres);
+    list_destroy(cpus_usadas);
+    pthread_mutex_destroy(&mutex_cpus);
 
-    // 1. Creamos 3 PCBs
-    t_pcb* pcb_A = pcb_crear(10, "proceso_A.txt", 3); // Prioridad baja (3)
-    t_pcb* pcb_B = pcb_crear(20, "proceso_B.txt", 1); // Prioridad alta (1)
-    t_pcb* pcb_C = pcb_crear(30, "proceso_C.txt", 1); // Prioridad alta (1) - Empata con B
+    // Destruimos mutexes
+    pthread_mutex_destroy(&mutex_io_sleep);
+    pthread_mutex_destroy(&mutex_io_stdin);
+    pthread_mutex_destroy(&mutex_io_stdout);
+    pthread_mutex_destroy(&mutex_km_req);
 
-    pcb_A->ya_esta_inicializado = true;
-    pcb_B->ya_esta_inicializado = true;
-    pcb_C->ya_esta_inicializado = true;
-
-    pcb_A->estado = SUSP_READY;
-    pcb_B->estado = SUSP_READY;
-    pcb_C->estado = SUSP_READY;
-
-    // 2. Los metemos en la cola en un orden "tramposo"
-    pthread_mutex_lock(&mutex_colas);
-
-    // Primero metemos a C
-    pcb_C->tiempo_en_suspension = time(NULL);
-    list_add(cola_susp_ready, pcb_C);
-    log_info(logger, "## [TEST] Metido PID 30 (Prio 1) al tiempo T");
-
-    sleep(2); // Esperamos 2 segundos para que el timestamp sea distinto
-
-    // Segundo metemos a B (que tiene misma prioridad que C pero es más nuevo)
-    pcb_B->tiempo_en_suspension = time(NULL);
-    list_add(cola_susp_ready, pcb_B);
-    log_info(logger, "## [TEST] Metido PID 20 (Prio 1) al tiempo T+2");
-
-    sleep(1);
-
-    // Tercero metemos a A (que es el más nuevo y el menos prioritario)
-    pcb_A->tiempo_en_suspension = time(NULL);
-    list_add(cola_susp_ready, pcb_A);
-    log_info(logger, "## [TEST] Metido PID 10 (Prio 3) al tiempo T+3");
-
-    pthread_mutex_unlock(&mutex_colas);
-
-    // 3. ¡DESPERTAMOS AL GIGANTE!
-    sem_post(&sem_revisar_desuspension);
-
-    // --- FIN MEGA MOCK ---
+    // Destruimos la config
+    destruir_config();
 */
-
-
-  
-/*
-    pthread_mutex_lock(&mutex_colas);
-    list_add(cola_new,pcb1);
-    pthread_mutex_unlock(&mutex_colas);
-
-    sem_post(&sem_procesos_new);
-
-    pthread_mutex_lock(&mutex_colas);
-    list_add(cola_block,pcb2);
-    pthread_mutex_unlock(&mutex_colas);
-
-    pthread_mutex_lock(&mutex_colas);
-    list_add(cola_susp_block,pcb6);
-    pthread_mutex_unlock(&mutex_colas);
-
-    pthread_mutex_lock(&mutex_colas);
-    list_add(cola_susp_ready,pcb7);
-    pthread_mutex_unlock(&mutex_colas);
-
-
-    list_add(cpus_libres, (void*)(intptr_t) 10);
-    sem_post(&sem_cpus_libres);
-   */ 
-
-
-   
     int sockets_a_cerrar[] = {socket_km_req, socket_km_push, socket_servidor};
     terminar_programa(logger, sockets_a_cerrar, 3);
     return 0;

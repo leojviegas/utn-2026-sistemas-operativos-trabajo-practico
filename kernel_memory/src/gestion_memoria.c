@@ -159,7 +159,11 @@ void eliminar_memory_stick_de_lista(int id_stick) {
         if (memory_stick->socket_push != -1) {
             close(memory_stick->socket_push);
         }
+        free(memory_stick->ip);
+        free(memory_stick->puerto);
         pthread_mutex_destroy(&memory_stick->mutex_socket);
+        free(memory_stick->ip);
+        free(memory_stick->puerto);
         free(memory_stick);
         log_info(logger, "## Memory Stick con ID %d eliminada de la lista", id_stick);
         log_info(logger, "Tamaño actual de la memoria real: %d bytes", obtener_memoria_real_total());

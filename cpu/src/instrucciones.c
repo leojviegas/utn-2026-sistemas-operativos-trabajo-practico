@@ -220,6 +220,7 @@ uint32_t leer_registro(t_contexto* contexto, char* nombre_registro){
     else if(strcmp(nombre_registro,"EDX")==0) return contexto->edx;
     else if(strcmp(nombre_registro,"SI")==0) return contexto->si;
     else if(strcmp(nombre_registro,"DI")==0) return contexto->di;
+    else if(strcmp(nombre_registro,"PC")==0) return contexto->pc;
     
     return 0;
 }
@@ -235,6 +236,7 @@ void escribir_registro(t_contexto* contexto, char* nombre_registro, u_int32_t va
     else if(strcmp(nombre_registro,"EDX")==0) contexto->edx = valor;
     else if(strcmp(nombre_registro,"SI")==0) contexto->si = valor;
     else if(strcmp(nombre_registro,"DI")==0) contexto->di = valor;
+    else if(strcmp(nombre_registro,"PC")==0) contexto->pc = valor;
 }
 
 int obtener_tam_registro(char* nombre_registro){//Funcion aux. para obtener el tamaño del registro

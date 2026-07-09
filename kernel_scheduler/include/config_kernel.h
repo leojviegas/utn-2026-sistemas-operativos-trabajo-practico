@@ -46,5 +46,6 @@ char** obtener_queues_algorithms();
 int    obtener_num_queues();
 bool   obtener_queue_preemption();
 char*  obtener_algoritmo_cola(int prioridad);
+void   destruir_config();
 
 #endif
