@@ -108,8 +108,6 @@ static bool procesarConexion(t_log *logger, char* server_name, int socket_client
             log_info(logger, "## Memory Stick de %d bytes Conectada (Canal Peticiones) IP: %s Puerto: %s", tamanio, ip_ms, puerto_ms);
             
             t_memory_stick* nuevo_memory_stick = crear_memory_stick(tamanio, socket_cliente, ip_ms, puerto_ms);
-            free(ip_ms);
-            free(puerto_ms);
             if(nuevo_memory_stick == NULL){
                 log_error(logger, "No se pudo crear metadata para Memory Stick");
                 free(ip_ms);

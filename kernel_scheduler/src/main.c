@@ -172,7 +172,7 @@ int main(int argc, char* argv[]) {
     pthread_join(tid_planificador_medio_plazo, NULL);
     pthread_join(tid_planificador_corto_plazo, NULL);
     
-   /*
+   
     // Cerramos sockets de I/O y desalojamos/cerramos sockets de CPU
     pthread_mutex_lock(&mutex_cpus);
     while(!list_is_empty(cpus_usadas)){
@@ -210,7 +210,7 @@ int main(int argc, char* argv[]) {
 
     // Destruimos la config
     destruir_config();
-*/
+
     int sockets_a_cerrar[] = {socket_km_req, socket_km_push, socket_servidor};
     terminar_programa(logger, sockets_a_cerrar, 3);
     return 0;
